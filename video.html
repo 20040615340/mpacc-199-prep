@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="199管综视频讲解">
+<meta name="format-detection" content="telephone=no">
+<title>199 管综全流程讲解 · 视频</title>
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --card: #ffffff;
+    --ink: #2b2b2b;
+    --muted: #8a8a8a;
+    --line: #E7E2D7;
+    --brand: #2C5FB8;
+    --brand-dark: #204A93;
+    --accent: #C98A2E;
+    --good: #1F7A52;
+    --shadow: 0 1px 2px rgba(28,25,18,.05), 0 10px 30px -16px rgba(28,25,18,.18);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65; font-size: 15.5px;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; overflow: hidden;
+    height: 100vh; height: 100dvh;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    flex: none; display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px calc(10px);
+    padding-top: calc(10px + env(safe-area-inset-top));
+    border-bottom: 1px solid var(--line); background: #fff;
+  }
+  .topbar .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--brand); flex: none; }
+  .topbar .name { font-weight: 800; font-size: 14px; white-space: nowrap; }
+  .topbar .spacer { flex: 1; }
+  .topbar a, .topbar button {
+    font: inherit; font-size: 13px; color: #555; text-decoration: none;
+    background: #f3f2ec; border: none; border-radius: 20px; padding: 7px 14px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .topbar a:hover, .topbar button:hover { background: #e8e6dd; }
+
+  /* ---------- 舞台 ---------- */
+  .stage {
+    flex: 1; min-height: 0; position: relative;
+    display: grid; grid-template-columns: 300px 1fr; gap: 26px;
+    align-items: center; padding: 22px 38px 10px;
+    max-width: 1120px; width: 100%; margin: 0 auto;
+  }
+  .stage.solo { grid-template-columns: 1fr; }
+  .stage.solo .content { max-width: 720px; width: 100%; margin: 0 auto; }
+
+  /* 卡通人物 */
+  .chars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 100%; max-height: 340px; }
+  .chars > svg { flex: 1 1 0%; min-width: 0; height: 100%; overflow: visible; }
+  .ch { animation: bob 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
+  .ch-2 { animation-delay: .8s; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  .eye { animation: blink 4.4s infinite; transform-box: fill-box; transform-origin: center; }
+  .ch-2 .eye { animation-delay: .5s; }
+  @keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(.1); }
+  }
+  .arm-wave { animation: wave 1.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes wave {
+    from { transform: rotate(6deg); }
+    to { transform: rotate(-13deg); }
+  }
+
+  /* 内容区 */
+  .content { min-width: 0; align-self: center; }
+  .content > * { animation: rise .5s cubic-bezier(.2,.7,.3,1) both; }
+  .content > *:nth-child(1) { animation-delay: .04s; }
+  .content > *:nth-child(2) { animation-delay: .12s; }
+  .content > *:nth-child(3) { animation-delay: .2s; }
+  .content > *:nth-child(4) { animation-delay: .28s; }
+  .content > *:nth-child(5) { animation-delay: .36s; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .chap { font-size: 12px; color: var(--brand); font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+  .title { font-size: 30px; font-weight: 800; letter-spacing: -.4px; margin: 0 0 14px; line-height: 1.28; }
+  .title.big { font-size: 38px; }
+
+  .bullets { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+  .bullets li {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 16.5px; line-height: 1.6; background: #fff;
+    border: 1px solid var(--line); border-radius: 11px; padding: 11px 15px;
+    box-shadow: var(--shadow);
+  }
+  .bullets li b { color: var(--brand); }
+  .bullets li .k { font-weight: 700; }
+  .bullets li .ico { flex: none; font-size: 15px; }
+
+  /* 时间轴 */
+  .tl { display: grid; gap: 0; margin-top: 4px; }
+  .tl-row { display: grid; grid-template-columns: 96px 26px 1fr; gap: 10px; align-items: center; }
+  .tl-when { font-size: 13.5px; font-weight: 700; color: var(--brand); text-align: right; white-space: nowrap; }
+  .tl-line { position: relative; height: 100%; display: flex; justify-content: center; }
+  .tl-line::before {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 2px; background: #c8d6f5;
+  }
+  .tl-row:first-child .tl-line::before { top: 50%; }
+  .tl-row:last-child .tl-line::before { bottom: 50%; }
+  .tl-dot {
+    width: 11px; height: 11px; border-radius: 50%; background: #fff;
+    border: 2.5px solid var(--brand); position: relative; z-index: 1; margin: auto;
+  }
+  .tl-row.hot .tl-dot { background: var(--brand); box-shadow: 0 0 0 5px rgba(37,99,235,.13); }
+  .tl-what { font-size: 15px; padding: 7px 0; }
+  .tl-what b { font-weight: 700; }
+  .tl-row.hot .tl-what { color: var(--brand-dark); font-weight: 700; }
+
+  /* 分值条 */
+  .bars { display: grid; gap: 16px; margin-top: 6px; }
+  .bar-item { display: grid; grid-template-columns: 64px 1fr 60px; gap: 12px; align-items: start; font-size: 14px; }
+  .bar-item .nm { font-weight: 700; padding-top: 1px; white-space: nowrap; }
+  .bar-col { min-width: 0; }
+  .bar-track { height: 18px; background: #eceae3; border-radius: 20px; overflow: hidden; }
+  .bar-fill {
+    display: block; height: 100%; border-radius: 20px; width: 0;
+    animation: grow .9s cubic-bezier(.2,.7,.3,1) .25s forwards;
+  }
+  @keyframes grow { to { width: var(--w); } }
+  .bar-item .vl { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; padding-top: 0; }
+  .bar-note { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
+
+  /* 字幕 */
+  .sub {
+    flex: none; margin: 0 auto; width: 100%; max-width: 1000px;
+    padding: 12px 38px 4px; min-height: 62px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sub span {
+    display: inline-block; background: rgba(43,43,43,.9); color: #fff;
+    font-size: 15.5px; line-height: 1.7; padding: 8px 18px; border-radius: 10px;
+    text-align: center; max-width: 100%;
+  }
+
+  /* ---------- 控制条 ---------- */
+  .controls {
+    flex: none; width: 100%; max-width: 1000px; margin: 0 auto;
+    padding: 6px 38px calc(12px + env(safe-area-inset-bottom));
+  }
+  .segs { display: flex; gap: 4px; margin-bottom: 10px; }
+  .seg {
+    flex: 1; height: 5px; border-radius: 4px; background: #e2ded2; cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .seg i { position: absolute; inset: 0; background: var(--brand); width: 0; border-radius: 4px; transition: width .25s linear; }
+  .seg.done i { width: 100%; }
+  .seg .seg-tip { display: none; }
+
+  .row { display: flex; align-items: center; gap: 8px; }
+  .ctrl {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: 1px solid var(--line); background: #fff; color: #444;
+    border-radius: 22px; padding: 9px 14px; font: inherit; font-size: 13.5px;
+    cursor: pointer; white-space: nowrap; transition: .15s;
+  }
+  .ctrl:hover { background: #f6f5ef; }
+  .ctrl.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; padding: 9px 20px; }
+  .ctrl.primary:hover { background: var(--brand-dark); }
+  .ctrl.off { color: #b6b2a6; }
+  .ctrl.icon { padding: 9px 12px; }
+  .grow { flex: 1; }
+  .timer { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* ---------- 倍速面板 ---------- */
+  .rate-wrap { position: relative; flex: none; }
+  #btnRate { font-variant-numeric: tabular-nums; min-width: 58px; }
+  .rate-panel {
+    position: absolute; bottom: calc(100% + 10px); left: 0; z-index: 60;
+    width: 252px; max-width: calc(100vw - 28px);
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 12px 34px rgba(43,43,43,.17);
+    padding: 13px 14px 12px; display: none;
+  }
+  .rate-panel.open { display: block; animation: rpIn .16s ease-out; }
+  @keyframes rpIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .rp-hd {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 11.5px; color: #9a9a9a; letter-spacing: .6px; margin-bottom: 9px;
+  }
+  .rp-hd b { font-size: 15px; color: var(--brand); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .rp-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; }
+  .rp-chips button {
+    font: inherit; font-size: 11.5px; padding: 5px 0; min-width: 40px; flex: none;
+    border-radius: 8px; border: 1px solid var(--line); background: #fbfaf5; color: #555;
+    cursor: pointer; font-variant-numeric: tabular-nums;
+  }
+  .rp-chips button:hover { background: #f2f0e7; }
+  .rp-chips button.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+  .rp-slide input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 3px;
+    background: #e6e2d6; outline: none; margin: 6px 0 3px;
+  }
+  .rp-slide input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--brand); border: 3px solid #fff; box-shadow: 0 1px 5px rgba(37,99,235,.5); cursor: pointer;
+  }
+  .rp-slide input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%; background: var(--brand);
+    border: 3px solid #fff; box-shadow: 0 1px 5px rgba(37,99,235,.5); cursor: pointer;
+  }
+  .rp-scale { display: flex; justify-content: space-between; font-size: 10.5px; color: #b3aea1; margin-bottom: 10px; }
+  .rp-custom { display: flex; align-items: center; gap: 6px; margin-bottom: 9px; }
+  .rp-custom label { font-size: 12px; color: #777; flex: none; }
+  .rp-custom input {
+    width: 64px; font: inherit; font-size: 13px; padding: 5px 8px; text-align: center;
+    border: 1px solid var(--line); border-radius: 8px; background: #fbfaf5; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .rp-custom input:focus { outline: 2px solid #cfe0ff; border-color: #9dbcf7; }
+  .rp-custom .unit { font-size: 12px; color: #999; }
+  .rp-custom button {
+    margin-left: auto; font: inherit; font-size: 12.5px; padding: 5px 12px;
+    border-radius: 8px; border: 1px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer;
+  }
+  .rp-tip { font-size: 11px; line-height: 1.55; color: #a8a294; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .rp-tip.warn { color: #b4741a; }
+
+  /* 章节选择 */
+  .chapters { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .chapters::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; font-size: 12.5px; padding: 6px 13px; border-radius: 20px;
+    background: #fff; border: 1px solid var(--line); color: #666; cursor: pointer; white-space: nowrap;
+  }
+  .chip:hover { background: #f6f5ef; }
+  .chip.on { background: #eef3ff; border-color: #c9d8f7; color: var(--brand); font-weight: 700; }
+
+  /* 开始遮罩 */
+  .stage .chars, .stage .content { transition: opacity .35s ease; }
+  .stage.idle .chars, .stage.idle .content { opacity: 0; }
+  .veil {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+    background: var(--bg);
+    text-align: center; padding: 20px;
+  }
+  .veil.hide { display: none; }
+  .veil .big-play {
+    width: 84px; height: 84px; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--brand); color: #fff; font-size: 30px; padding-left: 6px;
+    box-shadow: 0 10px 34px rgba(37,99,235,.36);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .veil .big-play:active { transform: scale(.96); }
+  .veil h2 { margin: 0; font-size: 21px; }
+  .veil p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 380px; }
+
+  /* ---------- 手机 / iPad ---------- */
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: 220px 1fr; gap: 16px; padding: 14px 18px 6px; }
+    .title { font-size: 24px; }
+    .title.big { font-size: 28px; }
+    .bullets li { font-size: 15.5px; }
+  }
+
+  @media (max-width: 768px) {
+    .stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      gap: 10px; padding: 8px 14px 0; overflow-y: auto;
+    }
+    .chars { flex: none; width: 100%; max-width: 300px; height: 168px; max-height: 168px; margin-top: auto; }
+    .content { flex: none; width: 100%; margin-bottom: auto; }
+    .chap { text-align: center; margin-bottom: 3px; }
+    .title { font-size: 21px; text-align: center; margin-bottom: 10px; }
+    .title.big { font-size: 24px; }
+    .bullets { gap: 7px; }
+    .bullets li { font-size: 14.5px; padding: 9px 12px; border-radius: 10px; }
+    .tl-row { grid-template-columns: 78px 20px 1fr; gap: 8px; }
+    .tl-when { font-size: 12.5px; }
+    .tl-what { font-size: 13.5px; padding: 5px 0; }
+    .bar-item { grid-template-columns: 1fr auto; gap: 6px 8px; }
+    .bar-item .nm { grid-row: 1; grid-column: 1; }
+    .bar-item .vl { grid-row: 1; grid-column: 2; text-align: right; }
+    .bar-col { grid-row: 2; grid-column: 1 / -1; }
+    .bar-note { font-size: 12px; }
+    .sub { padding: 8px 14px 2px; min-height: 54px; }
+    .sub span { font-size: 13.5px; padding: 7px 13px; }
+    .controls { padding: 4px 14px calc(10px + env(safe-area-inset-bottom)); }
+    .ctrl { padding: 9px 12px; font-size: 13px; }
+    .ctrl.primary { padding: 9px 16px; }
+    .timer { font-size: 12px; }
+    .row .label { display: none; }
+  }
+
+  /* ---------- 嵌入模式（首页内嵌播放） ---------- */
+  body.embed .topbar { display: none; }
+  body.embed .stage { padding-top: 16px; }
+  body.embed .veil .big-play { width: 74px; height: 74px; font-size: 27px; }
+  body.embed .veil h2 { font-size: 19px; }
+  body.embed .veil p { font-size: 12.5px; }
+  body.embed .sub { padding-top: 8px; }
+  /* 未开始播放：只留关键控制，海报用「左人物 / 右开始」的构图 */
+  body.embed:not(.started) .sub { display: none; }
+  body.embed:not(.started) .segs { display: none; }
+  body.embed:not(.started) .controls > .row:nth-child(3) { display: none; }
+  @media (min-width: 769px) {
+    body.embed:not(.started) .stage {
+      grid-template-columns: minmax(0, 30%) max-content; justify-content: center; gap: 40px;
+    }
+    body.embed:not(.started) .stage.idle .chars { opacity: 1; max-height: 336px; }
+    body.embed:not(.started) .stage > .content { display: none; }
+    body.embed:not(.started) .veil {
+      position: static; background: transparent; z-index: auto;
+      align-items: flex-start; justify-content: center;
+      text-align: left; padding: 0; gap: 14px;
+    }
+    body.embed:not(.started) .veil .big-play {
+      width: 72px; height: 72px; font-size: 25px; padding-left: 5px;
+      box-shadow: 0 12px 30px rgba(37,99,235,.34), 0 0 0 9px rgba(37,99,235,.08);
+    }
+    body.embed:not(.started) .veil h2 { font-size: 22px; letter-spacing: -.2px; }
+    body.embed:not(.started) .veil p { font-size: 13px; line-height: 1.7; }
+  }
+  /* 中等宽度：文字略收，标题降一档 */
+  @media (min-width: 769px) and (max-width: 1000px) {
+    body.embed:not(.started) .veil h2 { font-size: 19px; }
+    body.embed:not(.started) .veil p { font-size: 12.5px; }
+  }
+
+  @media (max-width: 768px) {
+    /* 窄屏保持居中的简洁海报 */
+    body.embed:not(.started) .veil { padding: 14px; gap: 10px; }
+    body.embed:not(.started) .veil .big-play { width: 66px; height: 66px; font-size: 24px; }
+    body.embed:not(.started) .veil h2 { font-size: 18px; }
+    body.embed:not(.started) .veil p { font-size: 12px; }
+    /* 窄屏不显示章节条，避免占满底部 */
+    body.embed .chapters { display: none; }
+  }
+
+  @media (max-width: 380px) {
+    .chars { height: 124px; max-height: 124px; }
+    .title { font-size: 19px; }
+    .bullets li { font-size: 13.8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="dot"></span>
+  <span class="name">199 管综 · 全流程讲解</span>
+  <span class="spacer"></span>
+  <a href="index.html">← 返回备考助手</a>
+</div>
+
+<div class="stage idle" id="stage">
+  <div class="chars" id="chars"></div>
+  <div class="content" id="content"></div>
+  <div class="veil" id="veil">
+    <button class="big-play" id="bigPlay" aria-label="开始播放">▶</button>
+    <h2>4 分钟看懂 199 全流程</h2>
+    <p>卡通讲解 + 语音解说 + 同步字幕<br>从报名、初试到复试录取，一步步走完</p>
+  </div>
+</div>
+
+<div class="sub"><span id="sub">点击上方按钮开始播放</span></div>
+
+<div class="controls">
+  <div class="segs" id="segs"></div>
+  <div class="row" style="margin-bottom:9px">
+    <button class="ctrl primary" id="btnPlay">▶ 播放</button>
+    <button class="ctrl icon" id="btnPrev" title="上一句">⏮</button>
+    <button class="ctrl icon" id="btnNext" title="下一句">⏭</button>
+    <span class="grow"></span>
+    <span class="timer" id="timer">00:00 / 00:00</span>
+  </div>
+  <div class="row" style="margin-bottom:9px">
+    <button class="ctrl" id="btnTts">🔊 <span class="label">解说</span></button>
+    <div class="rate-wrap" id="rateWrap">
+      <button class="ctrl" id="btnRate" aria-haspopup="dialog" aria-expanded="false">1.0×</button>
+      <div class="rate-panel" id="ratePanel" role="dialog" aria-label="播放速度">
+        <div class="rp-hd"><span>播放速度</span><b id="rpNow">1.0×</b></div>
+        <div class="rp-chips" id="rpChips">
+          <button data-v="0.5">0.5</button>
+          <button data-v="0.75">0.75</button>
+          <button data-v="1">1</button>
+          <button data-v="1.25">1.25</button>
+          <button data-v="1.5">1.5</button>
+          <button data-v="2">2</button>
+          <button data-v="3">3</button>
+          <button data-v="4">4</button>
+          <button data-v="6">6</button>
+          <button data-v="8">8</button>
+        </div>
+        <div class="rp-slide">
+          <input type="range" id="rpRange" min="0.25" max="8" step="0.05" value="1" aria-label="拖动调节速度">
+          <div class="rp-scale"><span>0.25×</span><span>2×</span><span>4×</span><span>8×</span></div>
+        </div>
+        <div class="rp-custom">
+          <label for="rpNum">自定义</label>
+          <input type="number" id="rpNum" min="0.25" max="8" step="0.05" value="1" inputmode="decimal">
+          <span class="unit">×</span>
+          <button id="rpApply">应用</button>
+        </div>
+        <div class="rp-tip" id="rpTip">超过 2.5× 会自动关闭语音，只保留字幕。</div>
+      </div>
+    </div>
+    <span class="grow"></span>
+    <button class="ctrl" id="btnReplay">↺ 重播</button>
+  </div>
+  <div class="chapters" id="chapters"></div>
+</div>
+
+<script>
+// ============================================================
+// 199 管综全流程讲解 · 分镜脚本
+// 每镜：art（人物组合）、chapter、title、body（画面元素）、lines（解说词）
+// ============================================================
+
+/* ---------- 卡通人物（纯 SVG，可动画） ---------- */
+function studentSVG(wave) {
+  return `
+  <svg class="ch" viewBox="0 0 160 208" role="img" aria-label="学生小管">
+    <!-- 腿 -->
+    <rect x="58" y="176" width="17" height="30" rx="8" fill="#3f4a63"/>
+    <rect x="85" y="176" width="17" height="30" rx="8" fill="#3f4a63"/>
+    <rect x="52" y="198" width="30" height="10" rx="5" fill="#2f384c"/>
+    <rect x="79" y="198" width="30" height="10" rx="5" fill="#2f384c"/>
+    <!-- 身体 -->
+    <path d="M48 182 v-42 q0-20 20-20 h24 q20 0 20 20 v42 z" fill="#2563eb"/>
+    <path d="M64 120 h32 v10 q-16 8 -32 0 z" fill="#1e40af" opacity=".55"/>
+    <!-- 手臂 -->
+    <rect x="30" y="126" width="16" height="44" rx="8" fill="#2563eb"/>
+    <circle cx="38" cy="170" r="9" fill="#f7d3b3"/>
+    ${wave
+      ? `<g class="arm-wave"><rect x="112" y="104" width="16" height="36" rx="8" fill="#2563eb"/><circle cx="120" cy="100" r="9" fill="#f7d3b3"/></g>`
+      : `<rect x="112" y="126" width="16" height="44" rx="8" fill="#2563eb"/><circle cx="120" cy="170" r="9" fill="#f7d3b3"/>`}
+    <!-- 脖子 -->
+    <rect x="72" y="104" width="16" height="16" fill="#efc2a2"/>
+    <!-- 头 -->
+    <ellipse cx="80" cy="74" rx="43" ry="44" fill="#332f2c"/>
+    <ellipse cx="80" cy="84" rx="37" ry="38" fill="#f7d3b3"/>
+    <path d="M44 78 q0-41 36-41 q36 0 36 41 q-8-21-36-21 q-28 0-36 21 z" fill="#332f2c"/>
+    <ellipse class="eye" cx="66" cy="82" rx="4.6" ry="5.8" fill="#2b2b2b"/>
+    <ellipse class="eye" cx="94" cy="82" rx="4.6" ry="5.8" fill="#2b2b2b"/>
+    <circle cx="56" cy="96" r="5.2" fill="#f2938f" opacity=".45"/>
+    <circle cx="104" cy="96" r="5.2" fill="#f2938f" opacity=".45"/>
+    <path d="M71 97 q9 9 18 0" stroke="#c4735a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function teacherSVG(wave) {
+  return `
+  <svg class="ch ch-2" viewBox="0 0 160 208" role="img" aria-label="老师">
+    <rect x="58" y="176" width="17" height="30" rx="8" fill="#4a4034"/>
+    <rect x="85" y="176" width="17" height="30" rx="8" fill="#4a4034"/>
+    <rect x="52" y="198" width="30" height="10" rx="5" fill="#3a3228"/>
+    <rect x="79" y="198" width="30" height="10" rx="5" fill="#3a3228"/>
+    <path d="M48 182 v-42 q0-20 20-20 h24 q20 0 20 20 v42 z" fill="#f59e0b"/>
+    <path d="M80 120 l10 14 -10 14 -10 -14 z" fill="#fff" opacity=".55"/>
+    <rect x="30" y="126" width="16" height="44" rx="8" fill="#f59e0b"/>
+    <circle cx="38" cy="170" r="9" fill="#f2c6a0"/>
+    ${wave
+      ? `<g class="arm-wave"><rect x="112" y="104" width="16" height="36" rx="8" fill="#f59e0b"/><circle cx="120" cy="100" r="9" fill="#f2c6a0"/></g>`
+      : `<rect x="112" y="126" width="16" height="44" rx="8" fill="#f59e0b"/><circle cx="120" cy="170" r="9" fill="#f2c6a0"/>`}
+    <rect x="72" y="104" width="16" height="16" fill="#e8b78f"/>
+    <!-- 头发 -->
+    <circle cx="80" cy="26" r="15" fill="#5b4636"/>
+    <ellipse cx="80" cy="74" rx="43" ry="44" fill="#5b4636"/>
+    <ellipse cx="80" cy="84" rx="37" ry="38" fill="#f2c6a0"/>
+    <path d="M44 76 q1-39 36-39 q35 0 36 39 q-9-20-36-20 q-27 0-36 20 z" fill="#5b4636"/>
+    <!-- 眼镜 -->
+    <circle cx="66" cy="84" r="11" fill="none" stroke="#3a3a3a" stroke-width="2.6"/>
+    <circle cx="94" cy="84" r="11" fill="none" stroke="#3a3a3a" stroke-width="2.6"/>
+    <line x1="77" y1="84" x2="83" y2="84" stroke="#3a3a3a" stroke-width="2.6"/>
+    <ellipse class="eye" cx="66" cy="84" rx="4" ry="5" fill="#2b2b2b"/>
+    <ellipse class="eye" cx="94" cy="84" rx="4" ry="5" fill="#2b2b2b"/>
+    <circle cx="54" cy="98" r="5" fill="#e08e8a" opacity=".4"/>
+    <circle cx="106" cy="98" r="5" fill="#e08e8a" opacity=".4"/>
+    <path d="M72 99 q8 8 16 0" stroke="#b96a52" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* ---------- 分镜内容 ---------- */
+const SCENES = [
+  {
+    art: 'both', chapter: '开场',
+    title: '199 管综，4 分钟看懂全流程',
+    body: `<ul class="bullets">
+      <li><span class="ico">🎓</span><span><span class="k">从报名到录取</span>，一条时间线走完</span></li>
+      <li><span class="ico">📋</span><span>考什么、怎么分配时间、出分后做什么</span></li>
+    </ul>`,
+    lines: [
+      '你好，我是小管。今天用四分钟，带你走完 199 管理类联考的完整流程。',
+      '从报名、初试，到查分、复试和录取，每一步该做什么、什么时候做，我都会讲到。'
+    ]
+  },
+  {
+    art: 'teacher', chapter: '这是什么考试',
+    title: '199 是什么',
+    body: `<ul class="bullets">
+      <li><span class="ico">📘</span><span>初试科目：<b>管理类综合能力（199）</b></span></li>
+      <li><span class="ico">⏱</span><span>满分 <b>200 分</b> · 考试时长 <b>3 小时</b></span></li>
+      <li><span class="ico">➕</span><span>与英语二（100 分）合计 <b>300 分</b></span></li>
+      <li><span class="ico">🎯</span><span>会计 MPAcc、审计 MAud、图书情报 MLIS 等</span></li>
+    </ul>`,
+    lines: [
+      '199 是初试里的管理类综合能力，满分二百分，考试时间三个小时。',
+      '它和英语二一起构成初试，两门加起来总分三百分。',
+      '会计专硕、审计硕士、图书情报硕士，考的都是一九九这套卷子。工商管理、公共管理等专业也考同一套，但通常要求工作年限，报名前要看清招生简章。'
+    ]
+  },
+  {
+    art: 'none', chapter: '全流程时间轴',
+    title: '一年备战线：从报名到录取',
+    body: `<div class="tl">
+      <div class="tl-row"><div class="tl-when">9–10 月</div><div class="tl-line"><span class="tl-dot"></span></div><div class="tl-what"><b>网上报名</b>·研招网填志愿</div></div>
+      <div class="tl-row"><div class="tl-when">11 月</div><div class="tl-line"><span class="tl-dot"></span></div><div class="tl-what"><b>网上确认</b>·交材料、核对信息</div></div>
+      <div class="tl-row"><div class="tl-when">12 月中</div><div class="tl-line"><span class="tl-dot"></span></div><div class="tl-what"><b>打印准考证</b></div></div>
+      <div class="tl-row hot"><div class="tl-when">12 月下旬</div><div class="tl-line"><span class="tl-dot"></span></div><div class="tl-what"><b>初试</b>·周六一天考完</div></div>
+      <div class="tl-row"><div class="tl-when">次年 2 月</div><div class="tl-line"><span class="tl-dot"></span></div><div class="tl-what"><b>公布成绩</b></div></div>
+      <div class="tl-row"><div class="tl-when">3 月中</div><div class="tl-line"><span class="tl-dot"></span></div><div class="tl-what"><b>国家线 / 校线</b></div></div>
+      <div class="tl-row"><div class="tl-when">3–4 月</div><div class="tl-line"><span class="tl-dot"></span></div><div class="tl-what"><b>复试、调剂</b></div></div>
+      <div class="tl-row"><div class="tl-when">4–5 月</div><div class="tl-line"><span class="tl-dot"></span></div><div class="tl-what"><b>拟录取</b>·流程结束</div></div>
+    </div>`,
+    lines: [
+      '整个流程跨一年左右。九月到十月，在研招网上报名，选学校选专业。',
+      '十一月做网上确认，交材料、核对信息。这一步漏了，报名直接作废。',
+      '十二月中旬打印准考证，月底的那个周六参加初试。',
+      '第二年二月中下旬出成绩，三月中旬公布国家线和院校线。',
+      '三月到四月复试和调剂，四五月出拟录取结果，到这儿一年才算走完。'
+    ]
+  },
+  {
+    art: 'student', chapter: '初试当天',
+    title: '考试当天怎么安排',
+    body: `<ul class="bullets">
+      <li><span class="ico">🌅</span><span><b>8:30–11:30</b> 管理类综合能力 · 200 分</span></li>
+      <li><span class="ico">🌇</span><span><b>14:00–17:00</b> 英语二 · 100 分</span></li>
+      <li><span class="ico">🎒</span><span>提前 30 分钟到考场：准考证、身份证、黑色签字笔、2B 铅笔</span></li>
+    </ul>`,
+    lines: [
+      '初试考一整天。上午八点半到十一点半，考管综，整整三个小时。',
+      '下午两点到五点，考英语二。',
+      '建议提前半小时到考场。准考证、身份证、黑色签字笔和 2B 铅笔都要带齐，这两个科目都用答题卡，涂卡工具不能借。'
+    ]
+  },
+  {
+    art: 'teacher', chapter: '卷面结构',
+    title: '200 分怎么分',
+    body: `<div class="bars">
+      <div class="bar-item"><span class="nm">数学</span>
+        <div class="bar-col">
+          <div class="bar-track"><i class="bar-fill" style="--w:75%;background:linear-gradient(90deg,#6b93f0,#2563eb)"></i></div>
+          <div class="bar-note">问题求解 15 题 × 3 分 = 45　+　条件充分性判断 10 题 × 3 分 = 30</div>
+        </div>
+        <span class="vl">75 分</span></div>
+
+      <div class="bar-item"><span class="nm">逻辑</span>
+        <div class="bar-col">
+          <div class="bar-track"><i class="bar-fill" style="--w:60%;background:linear-gradient(90deg,#a98cf0,#7c3aed)"></i></div>
+          <div class="bar-note">30 题 × 2 分，形式逻辑 + 论证推理 + 综合推理</div>
+        </div>
+        <span class="vl">60 分</span></div>
+
+      <div class="bar-item"><span class="nm">写作</span>
+        <div class="bar-col">
+          <div class="bar-track"><i class="bar-fill" style="--w:65%;background:linear-gradient(90deg,#f5b74f,#d97706)"></i></div>
+          <div class="bar-note">论证有效性分析 30 分（约 600 字）　+　论说文 35 分（约 700 字）</div>
+        </div>
+        <span class="vl">65 分</span></div>
+    </div>`,
+    lines: [
+      '管综两百分，分成三块。',
+      '数学七十五分，一共二十五道题。前十五道是问题求解，后十道是条件充分性判断，每题都是三分。',
+      '逻辑六十分，三十道题，每题两分。',
+      '写作六十五分，论证有效性分析三十分，论说文三十五分，两篇加起来一千三百字左右。',
+      '数学考的是初等数学，不考高等数学；逻辑也不考逻辑学专业知识，考的是推理和论证。'
+    ]
+  },
+  {
+    art: 'student', chapter: '时间分配',
+    title: '180 分钟怎么用',
+    body: `<ul class="bullets">
+      <li><span class="ico">①</span><span><b>数学 60–70 分钟</b>：先易后难，单题超过 3 分钟就跳过</span></li>
+      <li><span class="ico">②</span><span><b>逻辑 55–60 分钟</b>：形式逻辑抢时间，综合推理别死磕</span></li>
+      <li><span class="ico">③</span><span><b>写作 60 分钟以上</b>：论证 25 分钟，论说文 35 分钟</span></li>
+      <li><span class="ico">④</span><span><b>留 5 分钟</b>涂卡和检查</span></li>
+    </ul>`,
+    lines: [
+      '三个小时怎么分配，直接决定最后的分数。',
+      '数学建议六十到七十分钟，先易后难，一道题超过三分钟就先跳过。',
+      '逻辑五十五到六十分钟，形式逻辑要抢时间，综合推理别死磕。',
+      '写作一定要留足一小时以上，作文没写完，前面做得再好也补不回来。',
+      '最后留五分钟涂卡和检查。涂错行、漏涂题，等于白做。'
+    ]
+  },
+  {
+    art: 'teacher', chapter: '出分之后',
+    title: '出分之后做什么',
+    body: `<ul class="bullets">
+      <li><span class="ico">📊</span><span><b>2 月</b>查分 · <b>3 月</b>国家线与院校线</span></li>
+      <li><span class="ico">🗣</span><span><b>复试</b>：专业课笔试 + 综合面试 + 英语听说</span></li>
+      <li><span class="ico">🔁</span><span><b>调剂</b>：未进复试可申请，系统一般 3 月底开放</span></li>
+      <li><span class="ico">✅</span><span><b>拟录取</b>名单公示后，流程结束</span></li>
+    </ul>`,
+    lines: [
+      '二月中下旬查分，三月中旬看国家线。报考自主划线院校的，要单独等学校自己的分数线。',
+      '过线就要准备复试。复试一般包括专业课笔试、综合面试和英语听说，权重不低，不能掉以轻心。',
+      '没进复试可以走调剂，调剂系统一般三月底开放，名额先到先得，要盯紧。',
+      '四五月出拟录取名单，公示结束，这一年的流程才算真正走完。'
+    ]
+  },
+  {
+    art: 'both', chapter: '开始准备',
+    title: '流程清楚了，接下来是准备',
+    body: `<ul class="bullets">
+      <li><span class="ico">🧪</span><span>先用真题<b>摸一次底</b>，知道自己在哪个分数段</span></li>
+      <li><span class="ico">📝</span><span>数学逻辑靠反复练，写作靠一篇篇改</span></li>
+      <li><span class="ico">📚</span><span>助手里有 <b>17 年真题</b>和 <b>420 道模拟题</b></span></li>
+    </ul>`,
+    lines: [
+      '流程清楚了，接下来就是准备。',
+      '先用真题摸一次底，知道自己现在在哪个分数段。',
+      '数学和逻辑靠反复练，写作靠一篇篇改，错题要反复做。',
+      '这个助手里有十七年真题和四百二十道模拟题，随时可以开始。祝你一次上岸。'
+    ]
+  }
+];
+
+/* ---------- 状态 ---------- */
+const CUES = [];                    // 扁平化后的逐句解说
+SCENES.forEach((s, si) => s.lines.forEach((t, li) => CUES.push({ si, li, text: t })));
+
+let cueIdx = 0;
+let sceneIdx = -1;
+let playing = false;
+let ttsOn = true;
+let rate = 1;
+let token = 0;
+let elapsed = 0;                    // 已播放秒数（估算）
+let timerId = null;
+
+const $ = id => document.getElementById(id);
+const charsEl = $('chars'), contentEl = $('content'), subEl = $('sub'),
+      stageEl = $('stage'), veilEl = $('veil'), segsEl = $('segs'),
+      chaptersEl = $('chapters'), timerEl = $('timer');
+
+/* ---------- 估算时长 ---------- */
+// 倍速只缩放「讲解节奏」，不改变文案。
+// CUE_FLOOR 为每句最短停留秒数：当前 8× 下最短句约 0.33 秒，尚未触底；
+// 这是给以后提高倍速上限留的兜底，避免字幕一闪而过看不见。
+const RATE_MIN = 0.25, RATE_MAX = 8, TTS_MAX = 2.5, CUE_FLOOR = 0.3;
+
+function estSec(text) {
+  const base = Math.max(2.6, text.replace(/[，。、；：？！]/g, '').length * 0.3);
+  return Math.max(CUE_FLOOR, base / rate);
+}
+
+function rateLabel(v) {
+  const s = String(Math.round(v * 100) / 100);
+  return (s.indexOf('.') < 0 ? s + '.0' : s) + '×';
+}
+
+// 语音引擎在 2.5× 以上会严重失真甚至被浏览器截断，超过就只跑字幕
+function ttsUsable() {
+  return ttsOn && rate <= TTS_MAX && !!window.speechSynthesis;
+}
+
+/* ---------- 渲染 ---------- */
+function renderScene(si) {
+  if (si === sceneIdx) return;
+  sceneIdx = si;
+  const s = SCENES[si];
+
+  if (s.art === 'none') {
+    stageEl.classList.add('solo');
+    charsEl.innerHTML = '';
+    charsEl.style.display = 'none';
+  } else {
+    stageEl.classList.remove('solo');
+    charsEl.style.display = '';
+    charsEl.innerHTML =
+      (s.art === 'teacher' ? teacherSVG(true) : s.art === 'student' ? studentSVG(true) : studentSVG(true) + teacherSVG(false));
+  }
+
+  contentEl.innerHTML =
+    `<div class="chap">${s.chapter}</div>
+     <h2 class="title${si === 0 ? ' big' : ''}">${s.title}</h2>
+     ${s.body}`;
+
+  // 重新触发入场动画
+  contentEl.querySelectorAll('*').forEach(el => {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  });
+
+  renderChapters();
+}
+
+function renderChapters() {
+  chaptersEl.innerHTML = SCENES.map((s, i) =>
+    `<button class="chip ${i === sceneIdx ? 'on' : ''}" data-si="${i}">${i + 1}. ${s.chapter}</button>`
+  ).join('');
+  // 只横向滚动章节条本身：scrollIntoView 会连带把父级页面（嵌入时的首页）滚走
+  const on = chaptersEl.querySelector('.chip.on');
+  if (on) {
+    const left = on.offsetLeft - (chaptersEl.clientWidth - on.offsetWidth) / 2;
+    chaptersEl.scrollLeft = Math.max(0, left);
+  }
+}
+
+function renderSegs() {
+  // 每镜一段，段内按该镜句数平分
+  segsEl.innerHTML = SCENES.map((s, si) => {
+    const first = CUES.findIndex(c => c.si === si);
+    return `<div class="seg" data-si="${si}" title="${s.chapter}"><i></i></div>`;
+  }).join('');
+}
+
+function updateProgress() {
+  const segEls = segsEl.querySelectorAll('.seg');
+  const curScene = CUES[cueIdx] ? CUES[cueIdx].si : 0;
+  segEls.forEach((el, si) => {
+    const inner = el.querySelector('i');
+    const cuesOf = CUES.filter(c => c.si === si).length;
+    const done = CUES.filter(c => c.si === si && CUES.indexOf(c) < cueIdx).length;
+    if (si < curScene) { el.classList.add('done'); inner.style.width = '100%'; }
+    else if (si === curScene) { el.classList.remove('done'); inner.style.width = Math.round(done / cuesOf * 100) + '%'; }
+    else { el.classList.remove('done'); inner.style.width = '0%'; }
+  });
+  const total = CUES.reduce((a, c) => a + estSec(c.text), 0);
+  const passed = CUES.slice(0, cueIdx).reduce((a, c) => a + estSec(c.text), 0);
+  timerEl.textContent = fmt(passed) + ' / ' + fmt(total);
+}
+
+function fmt(s) {
+  s = Math.max(0, Math.round(s));
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+/* ---------- 解说（语音合成） ---------- */
+let zhVoice = null;
+function pickVoice() {
+  if (!window.speechSynthesis) return null;
+  const vs = speechSynthesis.getVoices() || [];
+  return vs.find(v => /zh[-_]CN/i.test(v.lang)) ||
+         vs.find(v => /^zh/i.test(v.lang)) ||
+         vs.find(v => /Chinese|Huihui|Yunxi|Xiaoxiao|Kangkang/i.test(v.name)) || null;
+}
+if (window.speechSynthesis) {
+  pickVoice();
+  speechSynthesis.onvoiceschanged = () => { zhVoice = pickVoice(); };
+}
+
+function speak(text, done) {
+  const my = ++token;
+  const finish = () => { if (my === token) done(); };
+
+  if (!ttsUsable()) {
+    timerId = setTimeout(finish, estSec(text) * 1000);
+    return;
+  }
+  try { speechSynthesis.cancel(); } catch (e) {}
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  u.rate = rate;
+  u.pitch = 1.02;
+  if (zhVoice || pickVoice()) u.voice = zhVoice || pickVoice();
+  u.onend = finish;
+  u.onerror = finish;
+  // 兜底：若浏览器不触发 onend（部分移动端），按估算时长推进
+  const guard = setTimeout(finish, (estSec(text) + 4) * 1000);
+  u.onend = () => { clearTimeout(guard); finish(); };
+  u.onerror = () => { clearTimeout(guard); finish(); };
+
+  speechSynthesis.speak(u);
+}
+
+/* ---------- 播放控制 ---------- */
+function showCue(i, autoPlay) {
+  cueIdx = Math.max(0, Math.min(i, CUES.length - 1));
+  const c = CUES[cueIdx];
+  renderScene(c.si);
+  subEl.textContent = c.text;
+  updateProgress();
+  if (autoPlay) play();
+}
+
+function play() {
+  document.body.classList.add('started');
+  playing = true;
+  $('btnPlay').textContent = '⏸ 暂停';
+  veilEl.classList.add('hide');
+  stageEl.classList.remove('idle');
+  const c = CUES[cueIdx];
+  speak(c.text, () => {
+    if (!playing) return;
+    if (cueIdx >= CUES.length - 1) { finishAll(); return; }
+    cueIdx++;
+    showCue(cueIdx, true);
+  });
+}
+
+function pause() {
+  playing = false;
+  token++;
+  if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
+  clearTimeout(timerId);
+  $('btnPlay').textContent = '▶ 播放';
+}
+
+function toggle() { playing ? pause() : play(); }
+
+function stopAll() {
+  playing = false;
+  token++;
+  if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
+  clearTimeout(timerId);
+}
+
+function finishAll() {
+  playing = false;
+  $('btnPlay').textContent = '↺ 重播';
+  subEl.textContent = '讲解结束。接下来，用真题摸个底吧。';
+}
+
+function nextCue() {
+  stopAll();
+  if (cueIdx < CUES.length - 1) cueIdx++;
+  const c = CUES[cueIdx];
+  renderScene(c.si);
+  subEl.textContent = c.text;
+  updateProgress();
+  if (playing) play();
+}
+
+function prevCue() {
+  stopAll();
+  if (cueIdx > 0) cueIdx--;
+  const c = CUES[cueIdx];
+  renderScene(c.si);
+  subEl.textContent = c.text;
+  updateProgress();
+  if (playing) play();
+}
+
+/* ---------- 事件绑定 ---------- */
+$('bigPlay').onclick = () => { cueIdx = 0; showCue(0, true); };
+$('btnPlay').onclick = () => {
+  if ($('btnPlay').textContent.indexOf('重播') >= 0) { cueIdx = 0; showCue(0, true); return; }
+  toggle();
+};
+$('btnPrev').onclick = prevCue;
+$('btnNext').onclick = nextCue;
+$('btnReplay').onclick = () => { stopAll(); cueIdx = 0; showCue(0, true); };
+
+/* ---------- 倍速 ---------- */
+let restartTimer = null;
+
+function syncTtsUI() {
+  const muted = rate > TTS_MAX;
+  const on = ttsOn && !muted;
+  const btn = $('btnTts');
+  btn.classList.toggle('off', !on);
+  btn.innerHTML = (on ? '🔊' : '🔇') + ' <span class="label">解说</span>';
+  const tip = $('rpTip');
+  tip.classList.toggle('warn', muted);
+  tip.textContent = muted
+    ? rateLabel(rate) + ' 已自动静音，只保留字幕（语音上限 ' + TTS_MAX + '×，降回该速度自动恢复）'
+    : '超过 ' + TTS_MAX + '× 会自动关闭语音，只保留字幕。';
+}
+
+function applyRate(v, restart) {
+  const n = Math.min(RATE_MAX, Math.max(RATE_MIN, Math.round((+v || 1) * 100) / 100));
+  rate = n;
+  const lab = rateLabel(n);
+  $('btnRate').textContent = lab;
+  $('rpNow').textContent = lab;
+  $('rpRange').value = n;
+  $('rpNum').value = n;
+  $('rpChips').querySelectorAll('button').forEach(b => {
+    b.classList.toggle('on', Math.abs(+b.dataset.v - n) < 0.001);
+  });
+  syncTtsUI();
+  updateProgress();
+  if (restart !== false) scheduleRestart();
+}
+
+function scheduleRestart() {
+  // 连续拖动滑块时只重启一次，避免语音被反复打断
+  clearTimeout(restartTimer);
+  if (!playing) return;
+  restartTimer = setTimeout(() => {
+    if (!playing) return;
+    stopAll();
+    play();
+  }, 240);
+}
+
+function openRatePanel(open) {
+  const p = $('ratePanel');
+  const willOpen = open === undefined ? !p.classList.contains('open') : !!open;
+  p.classList.toggle('open', willOpen);
+  $('btnRate').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  if (willOpen) { $('rpRange').value = rate; $('rpNum').value = rate; }
+}
+
+$('btnTts').onclick = function () {
+  if (rate > TTS_MAX) {          // 高速下点解说：先回到能听清的速度
+    ttsOn = true;
+    applyRate(TTS_MAX, true);
+    return;
+  }
+  ttsOn = !ttsOn;
+  syncTtsUI();
+  if (playing) { stopAll(); play(); }
+};
+
+$('btnRate').onclick = e => { e.stopPropagation(); openRatePanel(); };
+
+$('rpChips').onclick = e => {
+  const b = e.target.closest('button[data-v]');
+  if (b) applyRate(+b.dataset.v);
+};
+
+$('rpRange').oninput = e => applyRate(+e.target.value, false);
+$('rpRange').onchange = e => applyRate(+e.target.value, true);
+
+$('rpApply').onclick = () => { applyRate(+$('rpNum').value, true); openRatePanel(false); };
+$('rpNum').onkeydown = e => {
+  if (e.key === 'Enter') { applyRate(+$('rpNum').value, true); openRatePanel(false); }
+};
+
+$('ratePanel').onclick = e => e.stopPropagation();
+document.addEventListener('click', e => {
+  if (!e.target.closest('#rateWrap')) openRatePanel(false);
+});
+
+chaptersEl.onclick = e => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  const si = +b.dataset.si;
+  const first = CUES.findIndex(c => c.si === si);
+  stopAll();
+  cueIdx = first;
+  const c = CUES[cueIdx];
+  renderScene(c.si);
+  subEl.textContent = c.text;
+  updateProgress();
+  if (playing) play(); else { playing = false; $('btnPlay').textContent = '▶ 播放'; }
+};
+
+segsEl.onclick = e => {
+  const seg = e.target.closest('.seg');
+  if (!seg) return;
+  const si = +seg.dataset.si;
+  const first = CUES.findIndex(c => c.si === si);
+  stopAll();
+  cueIdx = first;
+  showCue(first, false);
+  $('btnPlay').textContent = '▶ 播放';
+};
+
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  if (e.code === 'Space') { e.preventDefault(); toggle(); return; }
+  if (e.code === 'ArrowRight') { nextCue(); return; }
+  if (e.code === 'ArrowLeft') { prevCue(); return; }
+  if (e.key === '-' || e.key === '_') { e.preventDefault(); applyRate(rate - 0.25); return; }
+  if (e.key === '=' || e.key === '+') { e.preventDefault(); applyRate(rate + 0.25); return; }
+  if (e.key === '0') { applyRate(1); return; }
+  if (e.code === 'Escape') openRatePanel(false);
+});
+
+window.addEventListener('beforeunload', stopAll);
+
+/* ---------- 初始化 ---------- */
+if (/[?&]embed=1/.test(location.search)) {
+  document.body.classList.add('embed');
+  // 嵌入时页面本身没有可滚内容，滚轮转交给外层页面，避免“滚不动”的感觉
+  window.addEventListener('wheel', function (e) {
+    if (e.ctrlKey) return;
+    try { window.parent.scrollBy(0, e.deltaY); } catch (err) {}
+  }, { passive: true });
+}
+renderSegs();
+renderScene(0);
+applyRate(1, false);
+updateProgress();
+</script>
+</body>
+</html>

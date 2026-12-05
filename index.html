@@ -1,0 +1,3425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="199管综备考">
+<meta name="format-detection" content="telephone=no">
+<title>199 管综备考助手 · AI 备考工作站</title>
+<link rel="stylesheet" href="byok.css">
+<style>
+  :root {
+    --bg: #FDF9EF;
+    --card: #ffffff;
+    --ink: #2b2b2b;
+    --muted: #8a8a8a;
+    --line: #ece6d8;
+    --brand: #2563eb;
+    --brand-dark: #1e40af;
+    --accent: #f59e0b;
+    --good: #16a34a;
+    --bad: #dc2626;
+    --sidebar: #f7f7f5;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background: #e9e5da;
+    line-height: 1.6;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ---------- 侧边栏 ---------- */
+  .sidebar {
+    background: var(--sidebar);
+    border-right: 1px solid var(--line);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .logo { font-weight: 800; font-size: 15px; padding: 0 10px 14px; display: flex; align-items: center; gap: 8px; }
+  .logo .dot { width: 12px; height: 12px; border-radius: 3px; background: var(--brand); }
+  .nav-label { font-size: 11px; color: var(--muted); padding: 12px 10px 4px; letter-spacing: .5px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; color: #444; border: none; background: none; text-align: left; width: 100%;
+  }
+  .nav-item:hover { background: #efefe9; }
+  .nav-item.active { background: #fff; box-shadow: var(--shadow); color: var(--ink); font-weight: 600; }
+  .nav-item .num { color: var(--brand); font-size: 11px; font-weight: 700; width: 18px; }
+  .nav-item.sub { padding-left: 34px; font-size: 13px; color: #666; }
+  .sidebar-foot { margin-top: auto; font-size: 11px; color: var(--muted); padding: 10px; border-top: 1px solid var(--line); }
+
+  /* ---------- 主内容 ---------- */
+  .main { padding: 28px 36px; max-width: 960px; }
+  .crumb { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .crumb .tag { color: var(--brand); font-weight: 600; }
+  h1 { font-size: 26px; margin: 4px 0 20px; letter-spacing: .5px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+
+  .notice {
+    background: #fff7e0; border-left: 4px solid var(--accent);
+    padding: 12px 16px; border-radius: 8px; font-size: 13.5px; color: #7a5b00;
+    margin-bottom: 22px;
+  }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px; margin-bottom: 22px; box-shadow: var(--shadow);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* 视频 */
+  .video-wrap {
+    position: relative; border-radius: 12px; overflow: hidden; background: #000;
+    aspect-ratio: 16/9; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .video-wrap .play {
+    width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.9);
+    display: flex; align-items: center; justify-content: center; font-size: 26px; color: #111;
+    box-shadow: 0 4px 20px rgba(0,0,0,.4);
+  }
+  .video-wrap .hint { position: absolute; bottom: 12px; left: 14px; color: #fff; font-size: 12px; background: rgba(0,0,0,.5); padding: 4px 10px; border-radius: 20px; }
+
+  /* 视频海报 */
+  .video-wrap.poster {
+    background: linear-gradient(135deg, #e8efff 0%, #fff7e6 100%);
+    border: 1px solid var(--line);
+  }
+  .poster-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .video-wrap.poster .play {
+    position: relative; z-index: 2;
+    background: var(--brand); color: #fff; width: 62px; height: 62px;
+    box-shadow: 0 10px 30px rgba(37,99,235,.38);
+  }
+  .video-wrap.poster .hint { background: rgba(43,43,43,.72); }
+  .video-title { font-size: 14px; font-weight: 600; margin-top: 12px; }
+  .video-sub { font-size: 12.5px; color: var(--muted); }
+
+  /* 按钮 */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: none; border-radius: 10px; padding: 11px 20px; font-size: 14.5px;
+    cursor: pointer; font-weight: 600; transition: .15s;
+  }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-ghost { background: #f1efe8; color: #444; }
+  .btn-ghost:hover { background: #e6e3d8; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+
+  /* 选择题 */
+  .q-title { font-size: 16.5px; font-weight: 600; margin-bottom: 6px; }
+  .q-tag { display: inline-block; font-size: 11.5px; padding: 2px 10px; border-radius: 20px; background: #eef3ff; color: var(--brand); margin-bottom: 12px; }
+  .option {
+    display: block; width: 100%; text-align: left; border: 1.5px solid var(--line);
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; background: #fff; cursor: pointer;
+    font-size: 15px; transition: .12s;
+  }
+  .option:hover { border-color: #b9c8f0; background: #fafbff; }
+  .option.selected { border-color: var(--brand); background: #f0f5ff; }
+  .option.correct { border-color: var(--good); background: #eefaf0; }
+  .option.wrong { border-color: var(--bad); background: #fdeeee; }
+  .option .mark { float: right; font-weight: 700; }
+
+  .explain {
+    display: none; margin-top: 16px; background: #f8f7f2; border-radius: 10px;
+    padding: 16px; font-size: 14px; border-left: 4px solid var(--brand);
+  }
+  .explain.show { display: block; }
+  .explain .verdict { font-weight: 700; margin-bottom: 6px; }
+
+  .score-line { font-size: 14px; margin-top: 14px; color: #555; }
+
+  /* 错题本 */
+  .wrong-list { list-style: none; padding: 0; margin: 0; }
+  .wrong-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px 4px; border-bottom: 1px solid var(--line); font-size: 14.5px;
+  }
+  .wrong-item:last-child { border-bottom: none; }
+  .wrong-item .cat { font-size: 11.5px; color: var(--muted); }
+  .empty { color: var(--muted); text-align: center; padding: 30px 0; font-size: 14px; }
+
+  .pill { font-size: 11.5px; padding: 2px 10px; border-radius: 20px; background: #fdecec; color: var(--bad); }
+  .stat { display: flex; gap: 18px; margin-top: 6px; flex-wrap: wrap; }
+  .stat > div { min-width: 0; }
+  .stat b { font-size: 20px; }
+  .stat span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* 筛选器 */
+  .filter-label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
+  .filter {
+    padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px;
+    background: #fff; font-size: 14px; color: var(--ink); cursor: pointer; min-width: 120px;
+  }
+  .filter:focus { outline: none; border-color: var(--brand); }
+  .dim { font-size: 12.5px; color: var(--muted); margin: -6px 0 16px; }
+  .writing-hint {
+    background: #f0f5ff; border-left: 4px solid var(--brand); border-radius: 8px;
+    padding: 12px 14px; font-size: 13.5px; color: #3b5db0; margin-bottom: 12px;
+  }
+
+  /* 写作作答区 */
+  .writing-box { margin-bottom: 6px; }
+  .writing-input {
+    width: 100%; min-height: 200px; resize: vertical; padding: 16px;
+    border: 1.5px solid var(--line); border-radius: 12px; background: #fff;
+    font-family: inherit; font-size: 15px; line-height: 1.9; color: var(--ink);
+  }
+  .writing-input:focus { outline: none; border-color: var(--brand); background: #fdfdff; }
+  .wc-line { font-size: 12.5px; color: var(--muted); margin: 8px 0 12px; }
+  .wc-line.ok { color: var(--good); font-weight: 600; }
+
+  /* 写作：拍照识别 */
+  .ocr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .ocr-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .ocr-hint { font-size: 12px; color: var(--muted); }
+  .ocr-file { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .ocr-panel { margin-bottom: 10px; }
+  .ocr-panel:empty { display: none; }
+  .ocr-shot {
+    display: flex; gap: 11px; align-items: flex-start;
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fcfbf6;
+  }
+  .ocr-shot img {
+    width: 66px; height: 66px; object-fit: cover; border-radius: 8px;
+    border: 1px solid var(--line); flex: none; background: #fff;
+  }
+  .ocr-meta { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.65; color: #555; }
+  .ocr-meta .t { font-weight: 700; color: var(--ink); }
+  .ocr-meta .s { color: var(--muted); }
+  .ocr-x {
+    flex: none; border: none; background: none; color: #b3aea1; font-size: 14px;
+    cursor: pointer; padding: 2px 4px; line-height: 1;
+  }
+  .ocr-x:hover { color: #7a7566; }
+  .ocr-progress { height: 4px; background: #e8e5da; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .ocr-progress i {
+    display: block; height: 100%; width: 34%; border-radius: 3px;
+    background: var(--brand); animation: ocrRun 1.1s ease-in-out infinite;
+  }
+  @keyframes ocrRun { 0% { margin-left: -34%; } 100% { margin-left: 100%; } }
+  .ocr-err { font-size: 12.5px; color: #9a3232; background: #fdeeee; border-radius: 10px; padding: 10px 12px; line-height: 1.7; }
+  .ocr-ok { font-size: 12px; color: #15803d; }
+
+  /* 语音输入 */
+  .voice-panel { margin-bottom: 10px; }
+  .voice-panel:empty { display: none; }
+  .voice-box { border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; background: #fcfbf6; }
+  .voice-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+  .voice-dot { width: 8px; height: 8px; border-radius: 50%; background: #c9c3b4; flex: none; }
+  .voice-dot.live { background: #dc2626; animation: vpulse 1.1s ease-in-out infinite; }
+  .voice-dot.busy { background: var(--brand); animation: vpulse 1s ease-in-out infinite; }
+  @keyframes vpulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .3; transform: scale(.75); } }
+  .voice-st { font-size: 12.5px; color: #555; font-weight: 600; }
+  .voice-tabs { display: flex; gap: 6px; margin-left: auto; }
+  .voice-tab {
+    font: inherit; font-size: 11.5px; padding: 3px 9px; border-radius: 20px;
+    border: 1px solid var(--line); background: #fff; color: #777; cursor: pointer; white-space: nowrap;
+  }
+  .voice-tab.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  .voice-live {
+    font-size: 13px; line-height: 1.7; color: var(--brand-dark); background: #eef3ff;
+    border-radius: 8px; padding: 7px 10px; min-height: 34px; margin-bottom: 9px; word-break: break-word;
+  }
+  .voice-live:empty::before { content: '说完一句，这里先出预览，确认后再落进作文框'; color: #9aa8c9; font-size: 12px; }
+  .voice-note { font-size: 11.5px; color: var(--muted); line-height: 1.65; margin-top: 7px; }
+  .voice-err { font-size: 12.5px; color: #9a3232; background: #fdeeee; border-radius: 9px; padding: 9px 11px; line-height: 1.7; margin-bottom: 9px; }
+  .voice-ok { font-size: 12px; color: #15803d; }
+
+  /* 评分结果 */
+  .score-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .score-big { font-size: 38px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .score-big span { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .score-lv { font-size: 14px; font-weight: 700; }
+
+  .dims { margin-bottom: 18px; }
+  .dim-row {
+    display: grid; grid-template-columns: 100px 1fr 56px; gap: 10px;
+    align-items: center; font-size: 13px; margin-bottom: 3px;
+  }
+  .dim-name { color: #444; }
+  .dim-bar { height: 7px; background: #eceae3; border-radius: 20px; overflow: hidden; }
+  .dim-bar i { display: block; height: 100%; background: linear-gradient(90deg, #6b93f0, var(--brand)); border-radius: 20px; }
+  .dim-val { text-align: right; font-variant-numeric: tabular-nums; color: #555; font-size: 12.5px; }
+  .dim-row .dim-note { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin: -1px 0 9px; }
+
+  .pt-title { font-size: 13px; font-weight: 700; margin: 16px 0 8px; color: #333; }
+  .pt-list { list-style: none; padding: 0; margin: 0; }
+  .pt-list li {
+    font-size: 13.5px; padding: 8px 12px; border-radius: 8px; margin-bottom: 6px;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px;
+  }
+  .pt-list li.ok { background: #eefaf0; color: #166534; }
+  .pt-list li.miss { background: #f8f7f2; color: #6b6b6b; }
+  .pt-list li.none { background: #fdeeee; color: #a33; }
+  .pt-list li b { font-weight: 700; }
+  .pt-hit { font-size: 11.5px; color: #15803d; background: #dcfce7; padding: 1px 8px; border-radius: 20px; }
+  .grade-tip {
+    margin-top: 14px; font-size: 12.5px; color: #7a5b00; background: #fff7e0;
+    border-radius: 8px; padding: 10px 14px; line-height: 1.6;
+  }
+
+  /* ================= 移动端 / iPad 适配 ================= */
+  html { -webkit-text-size-adjust: 100%; }
+
+  /* 桌面：侧栏常驻，模型配置状态随时可见 */
+  @media (min-width: 769px) {
+    .sidebar { position: sticky; top: 0; height: 100vh; align-self: start; overflow-y: auto; }
+  }
+
+  /* iPad 竖屏：收窄留白，保留侧栏 */
+  @media (max-width: 1024px) {
+    .main { padding: 24px 26px 60px; }
+  }
+
+  /* 手机：侧栏改为底部标签栏 */
+  @media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; display: block; }
+
+    .sidebar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      flex-direction: row; align-items: stretch; flex-wrap: nowrap;
+      gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(252,251,247,.97);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border-right: none; border-top: 1px solid var(--line);
+      box-shadow: 0 -2px 16px rgba(0,0,0,.05);
+      overflow: visible;
+    }
+    .logo, .nav-label, .sidebar-foot,
+    .nav-item[data-subject], .nav-item.desk-only { display: none; }
+
+    .nav-item {
+      flex: 1 1 0; min-width: 0; position: relative;
+      flex-direction: column; justify-content: center; align-items: center;
+      gap: 1px; padding: 6px 2px; border-radius: 10px;
+      font-size: 11.5px; line-height: 1.35; text-align: center;
+      background: none; color: #7a7a7a; white-space: nowrap;
+    }
+    .nav-item .num {
+      display: block; width: auto; font-size: 15px; font-weight: 700;
+      color: #a5a5a5; letter-spacing: 0;
+    }
+    .nav-item.active { background: #eef3ff; color: var(--brand); font-weight: 700; box-shadow: none; }
+    .nav-item.active .num { color: var(--brand); }
+    .nav-item .pill {
+      position: absolute; top: 1px; left: 50%; margin-left: 10px;
+      font-size: 10px; padding: 0 5px; line-height: 1.5;
+    }
+
+    .main {
+      padding: 18px 14px calc(96px + env(safe-area-inset-bottom));
+      max-width: 100%;
+    }
+    h1 { font-size: 21px; margin: 2px 0 14px; }
+    h2 { font-size: 16.5px; }
+    .panel { padding: 16px; border-radius: 12px; margin-bottom: 16px; }
+    .notice { font-size: 13px; padding: 11px 13px; }
+    .crumb { font-size: 11.5px; }
+
+    /* 按钮：手指点得准，一行两个 */
+    .bar { gap: 9px; }
+    .bar .btn { flex: 1 1 140px; justify-content: center; padding: 12px 14px; }
+    .btn { padding: 12px 18px; font-size: 14px; }
+
+    /* 筛选器：科目/年份并排，题库独占一行，两个按钮并排 */
+    .filter-label { flex: 1 1 calc(50% - 5px); min-width: 0; font-size: 11.5px; }
+    .filter-label:last-of-type { flex: 1 1 100%; }
+    .filter { width: 100%; min-width: 0; padding: 10px 10px; font-size: 16px; }
+
+    .q-title { font-size: 15.5px; line-height: 1.65; }
+    .option { padding: 13px 14px; font-size: 15px; margin-bottom: 9px; }
+    .explain { padding: 13px; font-size: 13.5px; }
+    .stat { gap: 14px 22px; flex-wrap: wrap; }
+    .stat b { font-size: 18px; }
+
+    .wrong-head { flex-wrap: wrap; }
+    .wrong-q { font-size: 15px; line-height: 1.75; }
+    .wrong-opt { font-size: 14px; padding: 9px 12px; }
+
+    .writing-input { font-size: 16px; min-height: 220px; padding: 13px; }
+    .writing-hint { font-size: 13px; padding: 11px 12px; }
+    .score-head { gap: 10px; }
+    .score-big { font-size: 32px; }
+    .dim-row { grid-template-columns: 72px 1fr 46px; gap: 8px; font-size: 12.5px; }
+    .pt-list li { font-size: 13px; padding: 8px 10px; }
+  }
+
+  /* 小屏手机 */
+  @media (max-width: 380px) {
+    .main { padding: 16px 11px calc(94px + env(safe-area-inset-bottom)); }
+    .panel { padding: 13px; }
+    h1 { font-size: 19px; }
+    .nav-item { font-size: 11px; }
+    .nav-item .num { font-size: 14px; }
+  }
+
+  /* ================= 整卷模考 ================= */
+  .yr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; }
+  .yr-btn {
+    padding: 9px 6px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff;
+    cursor: pointer; font-size: 13.5px; font-weight: 600; color: #555; font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .yr-btn:hover { border-color: #b9c8f0; background: #fafbff; }
+  .yr-btn.on { border-color: var(--brand); background: #eef3ff; color: var(--brand); }
+  .du-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .du-custom { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #555; margin-top: 12px; flex-wrap: wrap; }
+  .du-custom input {
+    width: 82px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 9px;
+    font-size: 14px; font-family: inherit; color: var(--ink); background: #fff;
+  }
+  .du-custom input:focus { outline: none; border-color: var(--brand); }
+  .sec-row {
+    display: flex; align-items: baseline; gap: 10px; padding: 9px 0;
+    border-bottom: 1px dashed var(--line); font-size: 13.5px; flex-wrap: wrap;
+  }
+  .sec-row:last-child { border-bottom: none; }
+  .sec-row .f { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sec-row .t { color: var(--muted); font-size: 12px; }
+  .resume-card { border-color: #cfdcfb; background: linear-gradient(180deg, #f7faff, #fff); }
+
+  /* 考试吸顶条 */
+  .exam-bar {
+    position: sticky; top: 8px; z-index: 40;
+    background: rgba(255,255,255,.96);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 6px 22px rgba(40,35,20,.08);
+    padding: 11px 15px; margin-bottom: 14px;
+  }
+  .exam-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .exam-clock {
+    display: flex; align-items: baseline; gap: 6px;
+    font-size: 27px; font-weight: 800; letter-spacing: .5px; line-height: 1.1;
+    font-variant-numeric: tabular-nums; color: var(--ink);
+  }
+  .exam-clock small { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .exam-clock.warn { color: #b45309; }
+  .exam-clock.danger { color: var(--bad); animation: ecPulse 1.6s ease-in-out infinite; }
+  @keyframes ecPulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+  .exam-meta { font-size: 12px; color: var(--muted); line-height: 1.55; }
+  .exam-meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .exam-meta .m-lite { display: none; }
+  .exam-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .exam-actions .btn { padding: 8px 14px; font-size: 13px; border-radius: 9px; }
+  .exam-prog { height: 5px; background: #eee9dc; border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .exam-prog i { display: block; height: 100%; width: 0; background: var(--brand); border-radius: 4px; transition: width .25s; }
+  .exam-prog.paused i { background: #c9c3b4; }
+  .exam-foot { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .link-btn {
+    margin-left: auto; border: none; background: none; color: var(--brand);
+    font-size: 11.5px; cursor: pointer; padding: 2px 0; font-family: inherit;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  /* 答题卡 */
+  .sheet { border: 1px solid var(--line); border-radius: 12px; background: #fcfbf6; padding: 12px; margin-bottom: 14px; }
+  .sheet:empty { display: none; }
+  .sheet-hd { display: flex; align-items: center; font-size: 11.5px; color: #8a6416; font-weight: 600; margin-bottom: 10px; }
+  .sheet-x {
+    margin-left: auto; border: none; background: none; color: #a3a3a3; font-size: 11.5px;
+    cursor: pointer; font-family: inherit; padding: 2px 0;
+  }
+  .sheet-x:hover { color: #6b6b6b; }
+  .sheet-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .sheet-row:last-child { margin-bottom: 0; }
+  .sheet-lab { font-size: 11.5px; color: var(--muted); width: 46px; flex: none; }
+  .sheet-cell {
+    width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--line); background: #fff;
+    font-size: 12.5px; color: #6b6b6b; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-variant-numeric: tabular-nums; padding: 0; font-family: inherit;
+  }
+  .sheet-cell:hover { border-color: #b9c8f0; }
+  .sheet-cell.done { background: #eef3ff; border-color: #b9c8f0; color: var(--brand); font-weight: 700; }
+  .sheet-cell.idle { background: #f7f5ee; color: #ada798; border-style: dashed; }
+  .sheet-cell.ok { background: #eefaf0; border-color: #b7e4c0; color: #15803d; font-weight: 700; }
+  .sheet-cell.no { background: #fdeeee; border-color: #f0bcbc; color: #b91c1c; font-weight: 700; }
+  .sheet-legend { font-size: 11.5px; color: var(--muted); margin-top: 10px; line-height: 1.8; }
+
+  /* 卷面 */
+  .paper-sec-hd {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    margin: 26px 0 12px; padding: 10px 14px;
+    background: linear-gradient(90deg, #eef3ff, #fbfaf5);
+    border-left: 4px solid var(--brand); border-radius: 8px;
+  }
+  .paper-sec-hd .t { font-size: 15px; font-weight: 800; letter-spacing: .3px; }
+  .paper-sec-hd .p {
+    font-size: 11.5px; color: var(--brand); background: #fff;
+    border: 1px solid #dbe4fb; border-radius: 20px; padding: 1px 9px; font-weight: 600;
+  }
+  .paper-sec-hd .m { font-size: 12px; color: var(--muted); margin-left: auto; }
+  .pq { scroll-margin-top: 132px; transition: box-shadow .2s; }
+  .pq-hit { box-shadow: 0 0 0 3px #cfdcfb, var(--shadow); }
+  .pq .q-title { font-weight: 500; }
+  .pq-no { font-weight: 800; color: #1f2d4d; margin-right: 4px; }
+
+  /* 成绩单 */
+  .res-hero { display: grid; grid-template-columns: auto 1fr; gap: 16px 28px; align-items: center; }
+  .res-total { font-size: 46px; font-weight: 800; letter-spacing: -2px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .res-total span { font-size: 15px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+  .res-meta { font-size: 13.5px; line-height: 1.9; color: #444; }
+  .res-meta b { font-variant-numeric: tabular-nums; }
+  .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .res-cell { background: #fbfaf5; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .res-cell .n { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .res-cell .v { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.4; }
+  .res-cell .v span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .rv { padding: 12px 0; border-bottom: 1px dashed var(--line); }
+  .rv:last-child { border-bottom: none; }
+  .rv-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; margin-bottom: 6px; }
+  .rv-tag { font-size: 11px; color: var(--brand); background: #eef3ff; border-radius: 20px; padding: 1px 8px; }
+  .rv-cmp { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .rv-cmp b { font-variant-numeric: tabular-nums; }
+  .rv-cmp b.g { color: var(--good); }
+  .rv-cmp b.b { color: var(--bad); }
+  .rv-why { font-size: 13px; color: #555; line-height: 1.8; background: #fbfaf5; border-radius: 8px; padding: 9px 12px; }
+  .pref { margin-top: 14px; }
+  .pref > summary {
+    cursor: pointer; font-size: 12.5px; color: #8a6416; background: #fdf6e3;
+    border: 1px dashed #e6d3a3; border-radius: 8px; padding: 7px 11px; list-style: none;
+  }
+  .pref > summary::-webkit-details-marker { display: none; }
+  .pref > summary:before { content: "\25B8  "; font-size: 10px; }
+  .pref[open] > summary { border-radius: 8px 8px 0 0; border-bottom: none; }
+  .pref[open] > summary:before { content: "\25BE  "; font-size: 10px; }
+  .pref > .pref-body {
+    padding: 11px 13px; border: 1px dashed #e6d3a3; border-top: none;
+    border-radius: 0 0 8px 8px; background: #fffdf7;
+  }
+
+  /* 交卷确认 */
+  .exam-mask {
+    position: fixed; inset: 0; background: rgba(35,30,20,.38); z-index: 200;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .exam-dlg {
+    background: #fff; border-radius: 16px; padding: 22px 22px 18px; width: 100%; max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  }
+
+  @media (max-width: 768px) {
+    .exam-bar { padding: 9px 11px; top: 0; border-radius: 12px; }
+    .exam-clock { font-size: 22px; }
+    .exam-meta { font-size: 11.5px; }
+    .exam-meta .m-full { display: none; }
+    .exam-meta .m-lite { display: inline; }
+    .exam-actions { width: 100%; margin-left: 0; gap: 6px; }
+    .exam-actions .btn { flex: 1 1 0; justify-content: center; padding: 9px 4px; font-size: 12.5px; }
+    .sheet { padding: 10px; }
+    .sheet-cell { width: 27px; height: 27px; font-size: 11.5px; }
+    .sheet-lab { width: 38px; font-size: 11px; }
+    .paper-sec-hd { padding: 9px 11px; margin: 22px 0 10px; }
+    .paper-sec-hd .m { margin-left: 0; flex-basis: 100%; }
+    .pq { padding: 16px 15px; scroll-margin-top: 190px; }
+    .res-hero { grid-template-columns: 1fr; gap: 12px; }
+    .res-total { font-size: 40px; }
+    .res-grid { grid-template-columns: 1fr 1fr; }
+    .res-grid .res-cell:last-child { grid-column: 1 / -1; }
+    .yr-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+    .sec-row { font-size: 12.5px; }
+    .nav-item { font-size: 10.5px; padding: 5px 1px; }
+    .nav-item .num { font-size: 13px; }
+  }
+
+  /* ============================================================
+     视觉层 v2 · 统一设计系统
+     1) 修正宽屏右侧大片空白：内容居中 + 合理宽度上限
+     2) 提高可读性：字号、行距、对比度、点击热区
+     3) 中性温和配色，不偏男女、不挑年龄
+     ============================================================ */
+  :root {
+    --bg: #F7F5F0;
+    --bg-tint: #FBF9F5;
+    --card: #FFFFFF;
+    --ink: #1E2430;
+    --ink-2: #3B4354;
+    --muted: #6C7280;
+    --line: #E7E2D7;
+    --line-2: #D8D2C4;
+    --brand: #2C5FB8;
+    --brand-dark: #204A93;
+    --brand-soft: #EDF2FC;
+    --brand-line: #C6D6F2;
+    --accent: #C98A2E;
+    --accent-soft: #FDF6E7;
+    --good: #1F7A52;
+    --good-soft: #EAF7F0;
+    --bad: #B03A34;
+    --bad-soft: #FCEDEB;
+    --sidebar: #FBF9F5;
+    --shadow-sm: 0 1px 2px rgba(28,25,18,.05);
+    --shadow: 0 1px 2px rgba(28,25,18,.05), 0 10px 30px -16px rgba(28,25,18,.18);
+    --r-card: 16px;
+    --r-ctrl: 12px;
+    --r-pill: 999px;
+    --content-max: 1120px;
+    --shell-max: 1560px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: var(--ink);
+    background:
+      radial-gradient(1100px 560px at 10% -8%, #FCF7EC 0%, rgba(252,247,236,0) 62%),
+      radial-gradient(900px 520px at 100% 0%, #EFF4FC 0%, rgba(239,244,252,0) 58%),
+      var(--bg);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection { background: #D6E2F8; color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--brand-line); outline-offset: 2px; }
+
+  /* ---------- 布局骨架：宽屏居中，避免右侧空一片 ---------- */
+  .app {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    min-height: 100vh;
+    max-width: var(--shell-max);
+    margin: 0 auto;
+    background: var(--bg-tint);
+  }
+  .main {
+    width: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    min-width: 0;
+    padding: 34px 40px 72px;
+  }
+  .content { min-width: 0; }
+
+  /* ---------- 侧边栏 ---------- */
+  .sidebar {
+    background: linear-gradient(180deg, #FCFAF6 0%, #F6F3EC 100%);
+    border-right: 1px solid var(--line);
+    padding: 22px 14px;
+    gap: 3px;
+  }
+  .logo {
+    font-weight: 800; font-size: 15.5px; letter-spacing: .2px;
+    padding: 4px 10px 16px;
+  }
+  .logo .dot {
+    width: 11px; height: 11px; border-radius: 4px;
+    background: linear-gradient(135deg, var(--brand), #5B8BE0);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+  .nav-label {
+    font-size: 11.5px; font-weight: 700; color: #9A9587;
+    letter-spacing: 1px; padding: 14px 12px 5px;
+  }
+  .nav-item {
+    position: relative;
+    padding: 10px 12px; border-radius: 10px;
+    font-size: 14.5px; color: var(--ink-2); font-weight: 500;
+    transition: background .16s, color .16s;
+  }
+  .nav-item:hover { background: rgba(44,95,184,.07); color: var(--ink); }
+  .nav-item.active {
+    background: #fff; color: var(--ink); font-weight: 700;
+    box-shadow: var(--shadow-sm), 0 0 0 1px var(--line);
+  }
+  .nav-item.active::before {
+    content: ""; position: absolute; left: 0; top: 50%;
+    width: 3px; height: 18px; margin-top: -9px;
+    border-radius: 0 3px 3px 0; background: var(--brand);
+  }
+  .nav-item .num {
+    width: 20px; height: 20px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11.5px; font-weight: 800;
+    color: #9AA1AE;
+    transition: color .16s;
+  }
+  .nav-item .num svg {
+    width: 18px; height: 18px; display: block;
+    fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .nav-item .num svg .fill { fill: currentColor; stroke: none; }
+  .nav-item:hover .num { color: var(--ink-2); }
+  .nav-item.active .num { color: var(--brand); }
+  .nav-item.sub { padding-left: 36px; font-size: 13.5px; color: #5B6270; }
+  .sidebar-foot {
+    font-size: 11.5px; color: var(--muted);
+    padding: 12px 12px 4px; border-top: 1px solid var(--line);
+  }
+
+  /* ---------- 标题与文本 ---------- */
+  .crumb { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; letter-spacing: .3px; }
+  .crumb .tag { color: var(--brand); font-weight: 700; }
+  h1 { font-size: 29px; line-height: 1.32; letter-spacing: .2px; font-weight: 800; margin: 6px 0 22px; }
+  h2 { font-size: 19px; letter-spacing: .2px; margin: 0 0 14px; }
+  .dim { font-size: 13px; color: var(--muted); }
+
+  /* ---------- 卡片 ---------- */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .notice {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    color: #7A5712;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.75;
+    margin-bottom: 22px;
+  }
+  .writing-hint {
+    background: var(--brand-soft);
+    border-left: 4px solid var(--brand);
+    color: #2F4C86;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    border-radius: var(--r-ctrl);
+    padding: 11px 20px;
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    transition: background .16s, transform .12s, box-shadow .16s;
+  }
+  .btn-primary {
+    background: var(--brand); color: #fff;
+    box-shadow: 0 8px 18px -10px rgba(44,95,184,.7);
+  }
+  .btn-primary:hover { background: var(--brand-dark); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-ghost { background: #F2EFE7; color: var(--ink-2); }
+  .btn-ghost:hover { background: #E9E5DA; }
+
+  /* ---------- 选项 ---------- */
+  .q-title { font-size: 16.5px; line-height: 1.72; font-weight: 600; }
+  .q-tag {
+    background: var(--brand-soft); color: var(--brand);
+    border-radius: var(--r-pill); padding: 3px 11px;
+    font-size: 12px; font-weight: 600;
+  }
+  .option {
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-ctrl);
+    padding: 14px 18px;
+    font-size: 15.5px;
+    line-height: 1.65;
+    margin-bottom: 10px;
+    transition: border-color .14s, background .14s, box-shadow .14s;
+  }
+  .option:hover { border-color: var(--brand-line); background: #FBFCFE; }
+  .option.selected {
+    border-color: var(--brand); background: var(--brand-soft);
+    box-shadow: 0 0 0 3px rgba(44,95,184,.1);
+  }
+  .option.correct { border-color: #6FC39B; background: var(--good-soft); }
+  .option.wrong { border-color: #E0A19C; background: var(--bad-soft); }
+  .explain {
+    background: #FAF8F3;
+    border-left: 4px solid var(--brand);
+    border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0;
+    padding: 18px;
+    font-size: 14.5px;
+    line-height: 1.8;
+  }
+
+  /* ---------- 表单 ---------- */
+  .filter {
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-ctrl);
+    padding: 10px 14px;
+    font-size: 14.5px;
+    background: #fff;
+    transition: border-color .14s, box-shadow .14s;
+  }
+  .filter:focus {
+    outline: none; border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(44,95,184,.12);
+  }
+  .filter-label { font-size: 12.5px; color: var(--muted); gap: 5px; }
+  .writing-input {
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-ctrl);
+    padding: 18px;
+    font-size: 16px;
+    line-height: 1.9;
+    background: #fff;
+    transition: border-color .14s, box-shadow .14s;
+  }
+  .writing-input:focus {
+    outline: none; border-color: var(--brand); background: #fff;
+    box-shadow: 0 0 0 3px rgba(44,95,184,.1);
+  }
+  .wc-line { font-size: 13px; color: var(--muted); }
+
+  /* ---------- 标签 / 统计 ---------- */
+  .pill {
+    background: var(--bad-soft); color: var(--bad);
+    border-radius: var(--r-pill); padding: 2px 9px;
+    font-size: 11.5px; font-weight: 700;
+  }
+  .stat b { font-size: 21px; letter-spacing: -.3px; }
+  .stat span { font-size: 12.5px; }
+  .wrong-item { padding: 14px 4px; font-size: 15px; }
+  .wrong-item .cat { font-size: 12px; }
+
+  /* 错题卡片：题目与选项完整展示 */
+  .wrong-list .wrong-item {
+    flex-direction: column; align-items: stretch; gap: 10px;
+    padding: 18px 4px;
+  }
+  .wrong-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wrong-acts { display: flex; gap: 8px; flex: none; }
+  .wrong-q {
+    font-size: 15px; line-height: 1.78; color: var(--ink);
+    white-space: pre-line; word-break: break-word;
+  }
+  .wrong-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .wrong-opt {
+    display: flex; align-items: flex-start; gap: 9px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: #FBFAF6; padding: 8px 13px;
+    font-size: 14px; line-height: 1.62; color: var(--ink-2);
+  }
+  .wrong-opt .k { flex: none; font-weight: 700; color: var(--muted); min-width: 15px; }
+  .wrong-opt .txt { min-width: 0; word-break: break-word; }
+  .wrong-grp {
+    background: #FAF8F3; border-radius: 10px; padding: 10px 13px;
+    font-size: 13.5px; line-height: 1.72; color: var(--ink-2);
+  }
+  .wrong-grp summary { cursor: pointer; font-weight: 600; font-size: 12.5px; color: var(--brand); }
+  .empty { font-size: 14.5px; padding: 34px 0; }
+
+  /* ---------- 写作辅助块 ---------- */
+  .ocr-shot, .voice-box {
+    background: #FAF8F3;
+    border: 1px solid var(--line);
+    border-radius: var(--r-ctrl);
+  }
+  .ocr-meta { font-size: 13px; line-height: 1.7; }
+  .ocr-hint, .voice-note { font-size: 12.5px; }
+  .voice-st { font-size: 13px; }
+  .voice-live { font-size: 13.5px; background: var(--brand-soft); color: #2F4C86; border-radius: 10px; }
+  .voice-tab { font-size: 12px; border-radius: var(--r-pill); }
+  .voice-tab.on { background: var(--brand); border-color: var(--brand); }
+
+  /* ---------- 评分 ---------- */
+  .score-big { font-size: 40px; }
+  .score-lv { font-size: 14.5px; }
+  .dim-row { font-size: 13.5px; }
+  .dim-bar { background: #EDEAE1; }
+  .pt-list li { font-size: 14px; border-radius: 10px; padding: 9px 13px; }
+  .grade-tip {
+    background: var(--accent-soft); color: #7A5712;
+    border-radius: 10px; padding: 11px 15px; font-size: 13px;
+  }
+
+  /* ---------- 模考 ---------- */
+  .yr-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .yr-btn {
+    border: 1.5px solid var(--line); border-radius: 11px;
+    padding: 10px 6px; font-size: 14px; color: var(--ink-2);
+    transition: border-color .14s, background .14s, color .14s;
+  }
+  .yr-btn:hover { border-color: var(--brand-line); background: #FBFCFE; }
+  .yr-btn.on {
+    border-color: var(--brand); background: var(--brand-soft);
+    color: var(--brand); font-weight: 700;
+    box-shadow: 0 0 0 3px rgba(44,95,184,.08);
+  }
+  .du-custom { font-size: 13.5px; }
+  .du-custom input {
+    border: 1.5px solid var(--line); border-radius: 10px;
+    padding: 9px 12px; font-size: 15px; background: #fff;
+  }
+  .sec-row { font-size: 14px; padding: 11px 0; }
+  .sec-row .t { font-size: 12.5px; }
+  .resume-card {
+    border-color: var(--brand-line);
+    background: linear-gradient(180deg, #F7FAFF, #fff);
+  }
+  .exam-bar {
+    border-radius: var(--r-card);
+    box-shadow: 0 10px 30px -18px rgba(28,25,18,.4), 0 0 0 1px var(--line);
+    padding: 12px 16px;
+  }
+  .exam-clock { font-size: 28px; letter-spacing: .5px; }
+  .exam-prog { background: #EDEAE1; }
+  .sheet {
+    background: #FAF8F3; border: 1px solid var(--line); border-radius: var(--r-ctrl);
+  }
+  .sheet-cell {
+    border-radius: 8px; width: 31px; height: 31px; font-size: 13px;
+    transition: border-color .14s, background .14s;
+  }
+  .sheet-cell.done { background: var(--brand-soft); border-color: var(--brand-line); color: var(--brand); }
+  .sheet-cell.ok { background: var(--good-soft); border-color: #A9DCBF; color: var(--good); }
+  .sheet-cell.no { background: var(--bad-soft); border-color: #E7B7B2; color: var(--bad); }
+  .paper-sec-hd {
+    background: linear-gradient(90deg, var(--brand-soft), #FBF9F4);
+    border-left: 4px solid var(--brand);
+    border-radius: 10px; padding: 11px 15px;
+  }
+  .paper-sec-hd .t { font-size: 15.5px; }
+  .paper-sec-hd .p { background: #fff; border: 1px solid var(--brand-line); border-radius: var(--r-pill); }
+  .res-total { font-size: 48px; letter-spacing: -2px; }
+  .res-cell { background: #FAF8F3; border: 1px solid var(--line); border-radius: 11px; padding: 11px 13px; }
+  .res-cell .v { font-size: 21px; }
+  .rv-why { background: #FAF8F3; border-radius: 10px; padding: 10px 13px; font-size: 13.5px; }
+  .pref > summary { border-radius: 10px; font-size: 13px; padding: 8px 12px; }
+  .pref > .pref-body { border-radius: 0 0 10px 10px; }
+  .exam-dlg { border-radius: 18px; padding: 24px 24px 20px; }
+
+  /* ---------- 响应式 ---------- */
+  /* 超宽屏：给整个壳加一点投影，视觉上收口 */
+  @media (min-width: 1500px) {
+    .app {
+      box-shadow: 0 0 0 1px var(--line), 0 40px 100px -70px rgba(28,25,18,.55);
+    }
+  }
+
+  /* 笔记本 / iPad 横屏 */
+  @media (max-width: 1180px) {
+    .main { max-width: 100%; padding: 30px 32px 64px; }
+  }
+
+  @media (max-width: 1024px) {
+    .main { max-width: 100%; padding: 26px 26px 64px; }
+    .panel { padding: 20px; }
+  }
+
+  /* 手机：侧栏变底部标签栏 */
+  @media (max-width: 768px) {
+    .app {
+      display: block;
+      grid-template-columns: none;
+      max-width: 100%;
+      margin: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    .sidebar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      flex-direction: row; align-items: stretch; flex-wrap: nowrap;
+      gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(252,250,246,.97);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border-right: none; border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 20px rgba(28,25,18,.07);
+      overflow: visible;
+    }
+    .nav-item {
+      flex: 1 1 0; min-width: 0;
+      flex-direction: column; justify-content: center; align-items: center;
+      gap: 1px; padding: 6px 2px; border-radius: 10px;
+      font-size: 11.5px; font-weight: 500; line-height: 1.35;
+      text-align: center; color: #7A8290; white-space: nowrap;
+      background: none;
+    }
+    .nav-item.active {
+      background: var(--brand-soft); color: var(--brand);
+      font-weight: 700; box-shadow: none;
+    }
+    .nav-item.active::before { display: none; }
+    .nav-item .num {
+      width: 20px; height: 20px; font-size: 15px;
+      font-weight: 800; color: #A6ADB8;
+    }
+    .nav-item .num svg { width: 19px; height: 19px; }
+    .nav-item.active .num { color: var(--brand); }
+
+    .main {
+      max-width: 100%; margin: 0;
+      padding: 18px 14px calc(96px + env(safe-area-inset-bottom));
+    }
+    h1 { font-size: 22px; margin: 4px 0 16px; }
+    h2 { font-size: 17px; }
+    .panel { padding: 17px; border-radius: 14px; margin-bottom: 16px; }
+    .notice { font-size: 13.5px; padding: 12px 14px; border-radius: 10px; }
+    .writing-hint { font-size: 13px; padding: 12px 13px; }
+    .crumb { font-size: 12px; }
+
+    .bar { gap: 9px; }
+    .bar .btn { flex: 1 1 140px; justify-content: center; padding: 13px 14px; }
+    .btn { padding: 13px 18px; font-size: 15px; min-height: 46px; }
+
+    .filter-label { font-size: 12.5px; }
+    .filter { padding: 11px 12px; font-size: 16px; }
+    .q-title { font-size: 16px; line-height: 1.7; }
+    .option { padding: 14px 15px; font-size: 15.5px; margin-bottom: 10px; }
+    .explain { padding: 14px; font-size: 14px; border-radius: 0 10px 10px 0; }
+    .stat b { font-size: 19px; }
+    .writing-input { font-size: 16px; padding: 14px; min-height: 220px; }
+    .dim-row { font-size: 13px; }
+    .pt-list li { font-size: 13.5px; padding: 9px 11px; }
+
+    .exam-bar { padding: 10px 12px; border-radius: 13px; top: 0; }
+    .exam-clock { font-size: 23px; }
+    .exam-actions .btn { padding: 10px 4px; font-size: 13px; min-height: 40px; }
+    .sheet { padding: 11px; }
+    .sheet-cell { width: 28px; height: 28px; font-size: 12px; }
+    .paper-sec-hd { padding: 10px 12px; border-radius: 9px; }
+    .yr-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+    .res-total { font-size: 42px; }
+    .res-cell .v { font-size: 19px; }
+  }
+
+  /* 超小屏 */
+  @media (max-width: 380px) {
+    .main { padding: 16px 11px calc(94px + env(safe-area-inset-bottom)); }
+    .panel { padding: 14px; }
+    h1 { font-size: 20px; }
+    .nav-item { font-size: 11px; }
+    .nav-item .num { font-size: 14px; }
+  }
+
+  /* ---------- 答题页悬浮交卷 ----------
+     随机测试的「提交判分」在页面顶部，做到最后一题要手动拉回去。
+     滚过首屏后右下角浮出这颗胶囊：点一下直接判分，不用回头。
+     位置特意压在宠物上方，右下角留给宠物。 */
+  #fabSubmit {
+    position: fixed; right: 22px; bottom: 150px; z-index: 52;
+    display: flex; align-items: center; gap: 9px;
+    padding: 10px 16px 10px 12px;
+    border: none; border-radius: 999px; cursor: pointer;
+    background: var(--brand); color: #fff;
+    font: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: .2px;
+    box-shadow: 0 8px 22px -10px rgba(37,99,235,.75), 0 2px 8px rgba(28,25,18,.14);
+    opacity: 0; visibility: hidden; transform: translateY(10px); pointer-events: none;
+    transition: opacity .22s ease, transform .22s ease, background .18s ease, visibility .22s;
+  }
+  #fabSubmit.on { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+  #fabSubmit:hover { background: var(--brand-dark); }
+  #fabSubmit .fab-count {
+    background: rgba(255,255,255,.2); border-radius: 999px;
+    padding: 2px 9px; font-size: 11.5px; font-weight: 700;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  /* 还有题没答时先变成琥珀色，要再点一次才真交卷 */
+  #fabSubmit.armed { background: #b45309; }
+  #fabSubmit.armed .fab-count { display: none; }
+  @media (max-width: 860px) {
+    #fabSubmit { right: 14px; bottom: 200px; font-size: 13px; padding: 9px 14px 9px 11px; }
+  }
+
+  /* ============================================================
+     2026-12 视觉统一：顶部导航 + 居中内容列 + 更松的排版
+     —— 只覆盖视觉，不动任何业务样式/尺寸逻辑
+     ============================================================ */
+  :root {
+    --bg: #FAF9F4;
+    --card: #ffffff;
+    --ink: #26251F;
+    --ink-2: #4B4942;
+    --muted: #8B8880;
+    --line: #EDE9DE;
+    --brand: #2C5FB8;
+    --brand-dark: #1F4A96;
+    --shadow: 0 1px 2px rgba(28,25,18,.035), 0 14px 34px -26px rgba(28,25,18,.4);
+  }
+  body { background: var(--bg); }
+  .app { display: block; }
+  .navgroup { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; }
+
+  @media (min-width: 769px) {
+    .sidebar {
+      position: sticky; top: 0; z-index: 70; height: auto; overflow: visible;
+      display: flex; flex-direction: row; align-items: center; gap: 4px;
+      padding: 0 26px; min-height: 62px;
+      background: rgba(255,255,255,.9);
+      -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+      border-right: none; border-bottom: 1px solid var(--line);
+    }
+    .sidebar .nav-label { display: none; }
+    /* 品牌字标：199（衬线斜体，带手写尾笔）+ 宋体中文 */
+    .sidebar .logo {
+      padding: 0 22px 0 0; margin: 0; gap: 9px;
+      align-items: center; text-decoration: none;
+    }
+    .sidebar .logo .logo-nk { position: relative; display: inline-block; padding-bottom: 2px; }
+    .sidebar .logo .logo-num {
+      font-family: Georgia, "Times New Roman", "Songti SC", serif;
+      font-style: italic; font-weight: 700; font-size: 23px; line-height: .92;
+      letter-spacing: -1.5px; color: #1F4A96; display: block;
+      padding-right: 3px;
+    }
+    .sidebar .logo .logo-sw {
+      position: absolute; left: -2px; bottom: -2px; width: calc(100% + 6px); height: 8px;
+      color: #C08A32; opacity: .92; display: block;
+    }
+    .sidebar .logo .logo-t {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+      font-size: 15px; font-weight: 600; letter-spacing: 2.4px;
+      color: #34322B; padding-bottom: 1px;
+    }
+    .sidebar .logo:hover .logo-num { color: #163A78; }
+    .navgroup { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .navgroup::-webkit-scrollbar { display: none; }
+    .navgroup .nav-item {
+      width: auto; flex: none; padding: 7px 12px; border-radius: 9px;
+      font-size: 13.5px; font-weight: 500; color: #5C5952; gap: 7px; white-space: nowrap;
+    }
+    .navgroup .nav-item:hover { background: #F5F3EB; }
+    .navgroup .nav-item.active { background: #EDF2FC; color: var(--brand); font-weight: 700; box-shadow: none; }
+    .navgroup .nav-item .num { width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; }
+    .navgroup .nav-item .num svg { width: 15px; height: 15px; }
+    .navgroup .nav-item[data-view="byok"] { margin-left: auto; color: #7E7B74; }
+    .sidebar-foot {
+      margin: 0; padding: 0 0 0 12px; border: none; flex: none;
+      font-size: 11.5px; max-width: 160px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; color: var(--muted);
+    }
+    .sidebar-foot > div > div { display: none; }
+    .main { max-width: 1060px; margin: 0 auto; padding: 46px 34px 96px; }
+  }
+  /* 中等宽度：菜单收紧，模型状态让位，避免被挤断 */
+  @media (min-width: 769px) and (max-width: 1150px) {
+    .navgroup .nav-item { padding: 6px 9px; font-size: 13px; gap: 5px; }
+    .sidebar .logo { padding-right: 10px; gap: 7px; }
+    .sidebar .logo .logo-num { font-size: 21px; }
+    .sidebar .logo .logo-t { font-size: 13.5px; letter-spacing: 1.8px; }
+    .sidebar-foot { display: none; }
+  }
+  @media (min-width: 769px) {
+    h1 { font-size: 31px; letter-spacing: -.7px; margin: 6px 0 20px; }
+    h2 { font-size: 16.5px; letter-spacing: -.2px; }
+    .panel { border-radius: 16px; border-color: var(--line); padding: 24px; margin-bottom: 20px; }
+    .crumb { font-size: 12px; letter-spacing: .2px; margin-bottom: 6px; }
+  }
+
+  /* ---------- 首页 ---------- */
+  .home-top { display: flex; align-items: flex-end; justify-content: center; text-align: center; gap: 28px; flex-wrap: wrap; margin-bottom: 28px; }
+  .home-date { font-size: 13px; color: var(--muted); letter-spacing: .3px; }
+  .home-hi { font-size: 30px; font-weight: 800; letter-spacing: -.7px; line-height: 1.3; margin: 8px 0 0; }
+  .home-stats { text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.95; }
+  .home-stats b { color: var(--ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .home-stats-after { margin: 22px 0 18px; }
+
+  .home-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 34px; }
+  .cc {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 22px; font: inherit; color: inherit;
+    transition: border-color .16s, box-shadow .16s, transform .16s;
+  }
+  .cc:hover { border-color: #DFD9C8; box-shadow: 0 16px 34px -26px rgba(28,25,18,.55); transform: translateY(-1px); }
+  .cc-label { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+  .cc-title { font-size: 18px; font-weight: 700; letter-spacing: -.25px; }
+  .cc-meta { font-size: 12.5px; color: var(--muted); margin-top: 7px; line-height: 1.7; }
+  .cc-bar { display: flex; align-items: center; gap: 11px; margin-top: 20px; }
+  .cc-bar u { flex: 1; height: 4px; border-radius: 4px; background: #EFEBE0; overflow: hidden; text-decoration: none; }
+  .cc-bar u i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #5B87D6, var(--brand)); }
+  .cc-bar span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+  .cc-bar em { font-style: normal; color: #C6C1B4; font-size: 14px; flex: none; }
+
+  .home-sec { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; flex-wrap: wrap; }
+  .home-sec h2 { font-size: 16px; margin: 0; }
+  .home-sec span { font-size: 12.5px; color: var(--muted); }
+
+  /* ---------- 首页内嵌视频 ---------- */
+  .vcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    overflow: hidden; margin-bottom: 16px;
+    box-shadow: 0 20px 44px -38px rgba(28,25,18,.7);
+  }
+  .vcard iframe { display: block; width: 100%; height: 520px; border: 0; background: #fff; }
+  .vfoot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 18px; border-top: 1px solid #F4F1E9;
+    font-size: 12px; color: var(--muted);
+  }
+  .vfoot a, .vfoot .vgo { color: var(--brand); text-decoration: none; font-weight: 600; flex: none; }
+  .vfoot a:hover { text-decoration: underline; }
+  a.vposter { display: block; text-decoration: none; color: inherit; transition: box-shadow .16s, transform .16s; }
+  a.vposter:hover { box-shadow: 0 22px 46px -34px rgba(28,25,18,.8); transform: translateY(-1px); }
+  a.vposter .video-wrap { border: 0; border-radius: 0; }
+
+  @media (max-width: 768px) {
+    .home-top { margin-bottom: 20px; gap: 12px; }
+    .home-hi { font-size: 22px; letter-spacing: -.4px; }
+    .home-stats { font-size: 12px; line-height: 1.8; }
+    .home-stats-after { margin: 18px 0 14px; }
+    .home-cards { grid-template-columns: 1fr; gap: 12px; margin-bottom: 26px; }
+    .vcard { border-radius: 14px; }
+    .vcard iframe { height: 442px; }
+    .vfoot { padding: 9px 14px; font-size: 11.5px; }
+    .cc { padding: 16px 17px; border-radius: 14px; }
+    .cc-title { font-size: 16.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 顶部导航：桌面横向一栏，窄屏自动变底部标签栏 -->
+  <aside class="sidebar">
+    <a class="logo" href="#" onclick="render('home');return false;">
+      <span class="logo-nk"><span class="logo-num">199</span><svg class="logo-sw" viewBox="0 0 60 9" preserveAspectRatio="none" aria-hidden="true"><path d="M2.4 6.9C15.6 3.9 35 2.9 57.6 5 35.4 7.4 15.6 8.4 2.4 6.9Z" fill="currentColor"/></svg></span>
+      <span class="logo-t">管综备考助手</span>
+    </a>
+    <nav class="navgroup">
+      <button class="nav-item active" data-view="home"><span class="num"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.4 12 4l8 6.4"/><path d="M6.6 9.6V19a1 1 0 0 0 1 1h8.8a1 1 0 0 0 1-1V9.6"/></svg></span>首页</button>
+      <button class="nav-item" data-view="quiz"><span class="num"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.2"/><path d="M8.7 8.7h.01M15.3 8.7h.01M12 12h.01M8.7 15.3h.01M15.3 15.3h.01"/></svg></span>随机测试</button>
+      <button class="nav-item" data-view="paper"><span class="num"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.4" r="7.4"/><path d="M12 9.6v3.9l2.6 1.7"/><path d="M9.4 3.4h5.2"/></svg></span>整卷模考</button>
+      <button class="nav-item" data-view="wrong"><span class="num"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 4.6h9.6a1 1 0 0 1 1 1V20l-5.8-3.9L6.2 20V5.6a1 1 0 0 1 1-1Z"/></svg></span>错题练习<span id="wrongBadge" class="pill" style="display:none">0</span></button>
+      <button class="nav-item" data-view="intro"><span class="num"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.6" width="14" height="16.8" rx="2.4"/><path d="M8.8 8h6.4M8.8 12h6.4M8.8 16h4"/></svg></span>考试介绍</button>
+      <a class="nav-item" style="text-decoration:none" href="knowledge.html"><span class="num"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 7h9.6M8.4 12h9.6M8.4 17h9.6"/><path d="M4.8 7h.01M4.8 12h.01M4.8 17h.01"/></svg></span>知识清单</a>
+      <button class="nav-item" data-view="byok"><span class="num"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.4h14M5 12h14M5 16.6h14"/><circle cx="9.4" cy="7.4" r="2.1"/><circle cx="14.6" cy="12" r="2.1"/><circle cx="9.4" cy="16.6" r="2.1"/></svg></span>模型配置</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div id="byokFoot" style="cursor:pointer;line-height:1.55" onclick="render('byok')"></div>
+    </div>
+  </aside>
+
+  <!-- 主内容 -->
+  <main class="main" id="main"></main>
+</div>
+
+<script src="题库数据/bank.js"></script>
+<script src="题库数据/logic_stem.js"></script>
+<script src="题库数据/rubric.js"></script>
+<script src="题库数据/mock_math.js"></script>
+<script src="题库数据/mock_logic.js"></script>
+<script src="题库数据/mock_write.js"></script>
+<script src="题库数据/figures.js"></script>
+<script src="byok.js"></script>
+<script src="pet.js"></script>
+<script>
+// ================= 题库 =================
+// REAL_BANK 结构：{ "2023": { source, subjects: { "数学": [...], ... } }, ... }
+// MOCK_MATH / MOCK_LOGIC / MOCK_WRITE 为模拟题（非真题）
+// 两类扁平化为统一结构，每题附加 subject / year / source / isMock
+const BANK_REAL = (function flattenReal() {
+  const list = [];
+  const rb = window.REAL_BANK || {};
+  Object.keys(rb).forEach(year => {
+    const yearData = rb[year];
+    const subjects = yearData.subjects || {};
+    Object.keys(subjects).forEach(subject => {
+      (subjects[subject] || []).forEach(q => {
+        list.push(Object.assign({}, q, { subject, year, source: yearData.source, isMock: false }));
+      });
+    });
+  });
+  return list;
+})();
+
+const BANK_MOCK = (function flattenMock() {
+  const list = [];
+  (window.MOCK_MATH || []).forEach(q => list.push(Object.assign({}, q, { subject: '数学', year: '模拟', isMock: true })));
+  (window.MOCK_LOGIC || []).forEach(q => list.push(Object.assign({}, q, { subject: '逻辑', year: '模拟', isMock: true })));
+  const mw = window.MOCK_WRITE || {};
+  Object.keys(mw).forEach(cat => {
+    (mw[cat] || []).forEach(q => list.push(Object.assign({}, q, { subject: '写作', year: '模拟', isMock: true })));
+  });
+  return list;
+})();
+
+// 当前使用的题库（随来源切换而变）
+let BANK = BANK_REAL.concat(BANK_MOCK);
+
+// 补丁：图形还原 + 一题多问合并（只对真题生效，按题号匹配）
+if (window.Q_ENHANCE) Q_ENHANCE.enhance(BANK_REAL);
+
+// 题干、选项、解析里有 a<b<c、σ1>σ2 这类比较符，直接塞进 innerHTML 会被当成标签吃掉
+// （a<b<c 渲染出来只剩一个 a）。只转义真正的比较符，保留补丁层生成的 <table>/<tr> 等标签。
+const SAFE_LT = /<(?!\/?(?:table|thead|tbody|tr|td|th|caption|div|span|br|strong|em|sup|sub|p)(?=[\s>\/]))/g;
+function safeText(s) { return String(s == null ? '' : s).replace(SAFE_LT, '&lt;'); }
+function sanitizeQ(q) {
+  if (!q) return q;
+  q.q = safeText(q.q);
+  if (q.opts) q.opts = q.opts.map(o => String(o).replace(/</g, '&lt;'));
+  if (q.why) q.why = safeText(q.why);
+  if (q.group && q.group.intro) q.group.intro = safeText(q.group.intro);
+  return q;
+}
+BANK_REAL.forEach(sanitizeQ);
+BANK_MOCK.forEach(sanitizeQ);
+
+const YEARS = Object.keys(window.REAL_BANK || {}).sort((a, b) => b - a); // 降序，最新在前
+const SUBJECTS = ['数学', '逻辑', '写作'];
+// 写作可按题型单独练习（映射到 subject=写作 + cat 筛选）
+const WRITING_TYPES = ['论证有效性分析', '论说文'];
+let bankSource = 'all';  // all | real | mock
+
+function applyBankSource(src) {
+  bankSource = src;
+  BANK = src === 'real' ? BANK_REAL.slice() : src === 'mock' ? BANK_MOCK.slice() : BANK_REAL.concat(BANK_MOCK);
+}
+
+// 跨来源查找（错题本、重做不受当前筛选影响）
+function findQ(id) {
+  return BANK_REAL.find(function (b) { return b.id === id; }) || BANK_MOCK.find(function (b) { return b.id === id; });
+}
+
+// ================= 状态 =================
+let wrongSet = new Set(JSON.parse(localStorage.getItem('opc199_wrong') || '[]'));
+let current = [];      // 当前试卷题目
+let answers = {};      // 题目 id -> 用户选项索引
+let revealed = {};     // 是否已判分
+let quizGraded = false; // 本轮是否已交卷（交卷后悬浮按钮收起）
+let curSubject = '';   // 当前科目筛选（''=综合）
+let curYear = '';      // 当前年份筛选（''=全部年份）
+let forcedQ = null;    // 指定题目（错题重做时只显示该题）
+
+const main = document.getElementById('main');
+const badge = document.getElementById('wrongBadge');
+
+function save() { localStorage.setItem('opc199_wrong', JSON.stringify([...wrongSet])); updateBadge(); }
+function updateBadge() {
+  const n = wrongSet.size;
+  badge.style.display = n ? 'inline-block' : 'none';
+  badge.textContent = n;
+}
+
+// ================= 视图 =================
+function render(view, subject) {
+  if (subject !== undefined) curSubject = subject;
+  if (view === 'home') renderHome();
+  else if (view === 'intro') renderIntro();
+  else if (view === 'quiz') renderQuiz();
+  else if (view === 'paper') renderPaper();
+  else if (view === 'wrong') renderWrong();
+  else if (view === 'byok' && window.BYOK) window.BYOK.mount(main);
+  document.body.dataset.view = view;
+  fabSync();
+  if (window.BYOK) window.BYOK.paintFooter();
+  // 模考作答时宠物退到背景，不抢注意力
+  if (window.Pet) Pet.quiet(view === 'paper');
+  document.querySelectorAll('.nav-item').forEach(b => {
+    const v = b.dataset.view;
+    const s = b.dataset.subject || '';
+    b.classList.toggle('active', v === view && s === (view === 'quiz' ? curSubject : ''));
+  });
+}
+
+// ================= 今日进度 =================
+// 只记日期 + 今日做题数/答对数/模考数，用于首页「今天」区域，不做长期分析
+const STAT_KEY = 'opc199_today';
+function dayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function todayStats() {
+  const empty = { date: dayKey(), q: 0, right: 0, paper: 0 };
+  try {
+    const s = JSON.parse(localStorage.getItem(STAT_KEY) || '{}');
+    return s.date === empty.date ? Object.assign(empty, s) : empty;
+  } catch (e) { return empty; }
+}
+function bumpStat(key, n) {
+  const s = todayStats();
+  s[key] = (s[key] || 0) + (n || 1);
+  try { localStorage.setItem(STAT_KEY, JSON.stringify(s)); } catch (e) {}
+}
+
+function renderHome() {
+  const n = wrongSet.size;
+  const ws = writingStats();
+  const st = todayStats();
+  const d = new Date();
+  const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
+  const dateLine = `${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${week}`;
+  const hh = d.getHours();
+  const hi = hh < 5 ? '夜深了，' : hh < 11 ? '早上好，' : hh < 14 ? '中午好，' : hh < 18 ? '下午好，' : '晚上好，';
+  const firstTime = st.q === 0 && n === 0 && !ws.n;
+
+  const GOAL = 10;
+  const pct = Math.min(100, Math.round(st.q / GOAL * 100));
+  const writePct = ws.rate || 0;
+
+  // 视频：宽屏内嵌播放，窄屏用海报卡（点开进全屏播放页，避免小框里挤）
+  const videoBlock = window.matchMedia('(max-width: 899px)').matches
+    ? `<a class="vcard vposter" href="video.html">
+         <div class="video-wrap poster">${posterArt()}<div class="play">▶</div><div class="hint">8 段 · 约 4 分钟</div></div>
+         <div class="vfoot"><span>从报名、初试到复试录取，共 8 段</span><span class="vgo">点开观看 ↗</span></div>
+       </a>`
+    : `<div class="vcard">
+         <iframe src="video.html?embed=1" title="199 全流程讲解" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
+         <div class="vfoot">
+           <span>从报名、初试到复试录取，共 8 段</span>
+           <a href="video.html" target="_blank" rel="noopener">全屏观看 ↗</a>
+         </div>
+       </div>`;
+
+  main.innerHTML = `
+    <div class="home-top">
+      <div>
+        <div class="home-date">${dateLine}</div>
+        <h1 class="home-hi">${hi}把今天的复习收个尾</h1>
+      </div>
+    </div>
+
+    ${firstTime ? `<div class="notice">第一次来？建议先花 3 分钟看 <b>考试介绍</b>，然后做一组随机测试——做错的题会自动进错题本，写作题可以在线写、按要点估分。</div>` : ''}
+
+    <div class="home-sec">
+      <h2>视频介绍</h2>
+      <span>4 分钟看懂 199 全流程 · 卡通讲解 + 语音 + 字幕</span>
+    </div>
+    ${videoBlock}
+
+    <div class="home-stats home-stats-after">
+      题库 <b>${BANK_REAL.length}</b> 道真题 + <b>${BANK_MOCK.length}</b> 道模拟<br>
+      待攻克错题 <b>${n}</b> 道 · 写作已评 <b>${ws.n}</b> 篇
+    </div>
+
+    <div class="home-cards">
+      <button class="cc" onclick="render('quiz')">
+        <div class="cc-label">继续练</div>
+        <div class="cc-title">随机测试 · 5 道一组</div>
+        <div class="cc-meta">题库 ${BANK.length} 道 · 即时判分 + 逐题解析</div>
+        <div class="cc-bar">
+          <u><i style="width:${pct}%"></i></u>
+          <span>${st.q ? `今日 ${st.q}/${GOAL} 题` : '今日还没开始'}</span>
+          <em>›</em>
+        </div>
+      </button>
+      <button class="cc" onclick="render('quiz','论证有效性分析')">
+        <div class="cc-label">继续写</div>
+        <div class="cc-title">论证有效性分析</div>
+        <div class="cc-meta">${ws.n ? `已评 ${ws.n} 篇 · 平均得分率 ${writePct}%` : '600 字 · 找 4 个漏洞 · 按要点估分'}</div>
+        <div class="cc-bar">
+          <u><i style="width:${writePct}%"></i></u>
+          <span>${ws.n ? `得分率 ${writePct}%` : '还没有写过'}</span>
+          <em>›</em>
+        </div>
+      </button>
+    </div>
+  `;
+}
+
+function posterArt() {
+  return `        <svg class="poster-art" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <circle cx="150" cy="86" r="118" fill="#ffffff" opacity=".55"/>
+          <!-- 学生 -->
+          <g transform="translate(24,26) scale(.52)">
+            <rect x="52" y="198" width="30" height="10" rx="5" fill="#2f384c"/>
+            <rect x="79" y="198" width="30" height="10" rx="5" fill="#2f384c"/>
+            <path d="M48 182 v-42 q0-20 20-20 h24 q20 0 20 20 v42 z" fill="#2563eb"/>
+            <rect x="30" y="126" width="16" height="44" rx="8" fill="#2563eb"/>
+            <circle cx="38" cy="170" r="9" fill="#f7d3b3"/>
+            <rect x="112" y="92" width="16" height="42" rx="8" fill="#2563eb"/>
+            <circle cx="120" cy="100" r="9" fill="#f7d3b3"/>
+            <ellipse cx="80" cy="74" rx="43" ry="44" fill="#332f2c"/>
+            <ellipse cx="80" cy="84" rx="37" ry="38" fill="#f7d3b3"/>
+            <path d="M44 78 q0-41 36-41 q36 0 36 41 q-8-21-36-21 q-28 0-36 21 z" fill="#332f2c"/>
+            <circle cx="66" cy="82" r="4.6" fill="#2b2b2b"/>
+            <circle cx="94" cy="82" r="4.6" fill="#2b2b2b"/>
+            <circle cx="56" cy="96" r="5" fill="#f2938f" opacity=".45"/>
+            <circle cx="104" cy="96" r="5" fill="#f2938f" opacity=".45"/>
+            <path d="M71 97 q9 9 18 0" stroke="#c4735a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- 老师 -->
+          <g transform="translate(168,22) scale(.52)">
+            <rect x="52" y="198" width="30" height="10" rx="5" fill="#3a3228"/>
+            <rect x="79" y="198" width="30" height="10" rx="5" fill="#3a3228"/>
+            <path d="M48 182 v-42 q0-20 20-20 h24 q20 0 20 20 v42 z" fill="#f59e0b"/>
+            <path d="M80 120 l10 14 -10 14 -10 -14 z" fill="#fff" opacity=".6"/>
+            <rect x="30" y="126" width="16" height="44" rx="8" fill="#f59e0b"/>
+            <circle cx="38" cy="170" r="9" fill="#f2c6a0"/>
+            <rect x="112" y="104" width="16" height="36" rx="8" fill="#f59e0b"/>
+            <circle cx="120" cy="100" r="9" fill="#f2c6a0"/>
+            <circle cx="80" cy="26" r="15" fill="#5b4636"/>
+            <ellipse cx="80" cy="74" rx="43" ry="44" fill="#5b4636"/>
+            <ellipse cx="80" cy="84" rx="37" ry="38" fill="#f2c6a0"/>
+            <path d="M44 76 q1-39 36-39 q35 0 36 39 q-9-20-36-20 q-27 0-36 20 z" fill="#5b4636"/>
+            <circle cx="66" cy="84" r="11" fill="none" stroke="#3a3a3a" stroke-width="2.6"/>
+            <circle cx="94" cy="84" r="11" fill="none" stroke="#3a3a3a" stroke-width="2.6"/>
+            <line x1="77" y1="84" x2="83" y2="84" stroke="#3a3a3a" stroke-width="2.6"/>
+            <circle cx="66" cy="84" r="4" fill="#2b2b2b"/>
+            <circle cx="94" cy="84" r="4" fill="#2b2b2b"/>
+            <path d="M72 99 q8 8 16 0" stroke="#b96a52" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>`;
+}
+
+function renderIntro() {
+  main.innerHTML = `
+    <div class="crumb"><span class="tag">01</span> / INTRO</div>
+    <h1>考试介绍</h1>
+    <div class="panel">
+      <a class="video-wrap poster" href="video.html" style="text-decoration:none">
+        ${posterArt()}
+        <div class="play">▶</div>
+        <div class="hint">卡通讲解 · 语音解说 · 同步字幕</div>
+      </a>
+      <div class="video-title">199 管综全流程讲解：从报名到录取</div>
+      <div class="video-sub">8 个章节 · 约 4 分钟 · 考试时间、卷面结构、时间分配、复试调剂</div>
+    </div>
+    <div class="panel">
+      <h2>考什么、怎么考</h2>
+      <p style="margin:0 0 14px">199 管综在每年 12 月下旬（通常周六上午 8:30–11:30）笔试，时长 3 小时，共 200 分，分三大板块：</p>
+      <div class="grid-2">
+        <div>
+          <div class="q-tag">数学 · 75 分</div>
+          <p style="margin:4px 0">问题求解 + 条件充分性判断，考查初等数学、排列组合、概率、数列等。</p>
+        </div>
+        <div>
+          <div class="q-tag">逻辑 · 60 分</div>
+          <p style="margin:4px 0">形式逻辑 + 论证推理，考查演绎、加强/削弱、解释等题型。</p>
+        </div>
+        <div>
+          <div class="q-tag">写作 · 65 分</div>
+          <p style="margin:4px 0">论证有效性分析（30 分）+ 论说文（35 分）。</p>
+        </div>
+        <div>
+          <div class="q-tag">备考要点</div>
+          <p style="margin:4px 0">数学重基础计算、逻辑重规律、写作重结构与论证，配合真题与错题巩固。</p>
+        </div>
+      </div>
+      <div class="bar" style="margin-top:16px;margin-bottom:0">
+        <button class="btn btn-primary" onclick="render('quiz')">去测试 →</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderQuiz() {
+  // 先按当前科目+年份筛选候选池；写作题型单独筛选
+  let pool = BANK;
+  if (curSubject) {
+    pool = WRITING_TYPES.includes(curSubject)
+      ? pool.filter(b => b.subject === '写作' && b.cat === curSubject)
+      : pool.filter(b => b.subject === curSubject);
+  }
+  if (curYear) pool = pool.filter(b => b.year === curYear);
+  if (!pool.length) pool = BANK;
+
+  const isWritingMode = curSubject === '写作' || WRITING_TYPES.includes(curSubject);
+  const pickCount = isWritingMode ? 1 : 5; // 写作题一次练 1 篇
+  if (forcedQ) {
+    current = [forcedQ];
+  } else {
+    // 按「题组」抽取：共用材料的一题多问整组带出，不拆开
+    const units = window.Q_ENHANCE ? Q_ENHANCE.units(pool) : pool.map(q => [q]);
+    const picked = [];
+    for (const u of shuffle(units)) {
+      if (picked.length >= pickCount) break;
+      picked.push(...u);
+    }
+    current = picked;
+  }
+  forcedQ = null;
+  answers = {}; revealed = {};
+  quizGraded = false;
+
+  const subjText = curSubject ? curSubject : '综合';
+  const yearText = curYear ? curYear : '全部年份';
+  main.innerHTML = `
+    <div class="crumb"><span class="tag">02</span> / QUIZ · ${subjText} · ${yearText}</div>
+    <h1>随机测试</h1>
+    <div class="bar">
+      <label class="filter-label">科目
+        <select class="filter" onchange="setSubject(this.value)">
+          <option value="">综合</option>
+          ${SUBJECTS.concat(WRITING_TYPES).map(s => {
+            const label = WRITING_TYPES.includes(s) ? '写作 · ' + s : s;
+            return `<option value="${s}" ${s === curSubject ? 'selected' : ''}>${label}</option>`;
+          }).join('')}
+        </select>
+      </label>
+      <label class="filter-label">年份
+        <select class="filter" onchange="setYear(this.value)">
+          <option value="">全部年份</option>
+          <option value="模拟" ${curYear === '模拟' ? 'selected' : ''}>模拟题</option>
+          ${YEARS.map(y => `<option value="${y}" ${y === curYear ? 'selected' : ''}>${y} 年</option>`).join('')}
+        </select>
+      </label>
+      <label class="filter-label">题库
+        <select class="filter" onchange="setSource(this.value)">
+          <option value="all" ${bankSource === 'all' ? 'selected' : ''}>真题 + 模拟</option>
+          <option value="real" ${bankSource === 'real' ? 'selected' : ''}>仅真题 969</option>
+          <option value="mock" ${bankSource === 'mock' ? 'selected' : ''}>仅模拟 420</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" onclick="renderQuiz()">🔄 重新抽题</button>
+      <button class="btn btn-ghost" onclick="submitAll()">提交判分</button>
+    </div>
+    <div class="dim">当前题库范围：${pool.length} 题 · 本次抽取 ${current.length} 题${curYear === '模拟' ? ' · 模拟题（非真题）' : curYear ? ' · ' + ((BANK.filter(b => b.year === curYear && (!curSubject || b.subject === curSubject))[0] || {}).source || '') : ''}</div>
+    <div id="quizList"></div>
+    <div id="quizScore"></div>
+  `;
+
+  const list = document.getElementById('quizList');
+  current.forEach((q, i) => {
+    const isWriting = !q.opts || q.opts.length === 0;
+    const rb = (window.WRITING_RUBRIC || {})[q.id] || {};
+    const minWords = rb.minWords || 600;
+    list.insertAdjacentHTML('beforeend', `
+      <div class="panel" id="card-${q.id}">
+        <div class="q-tag">${q.isMock ? '模拟题' : q.year + ' 年'} · ${q.subject} · ${q.cat}</div>
+        ${q.group ? (q.groupIdx === 1
+          ? `<div class="q-group"><div class="q-group-hd"><span class="g-chip">共用材料</span>${q.group.label ? q.group.label + ' · ' : ''}本题共 ${q.groupTotal} 问，材料共用</div>${q.group.intro}</div>`
+          : `<details class="q-group-fold"><summary>共用材料 · 第 ${q.groupIdx} 问 / 共 ${q.groupTotal} 问 · 点开重看</summary><div class="q-group">${q.group.intro}</div></details>`)
+          : ''}
+        <div class="q-title" style="white-space:pre-line">${i + 1}. ${q.q}</div>
+        ${q.fig || ''}
+        ${(q.needOriginal || (q.group && q.group.needOriginal))
+          ? `<div class="qfig-note" style="margin:0 0 12px">⚠️ ${q.needOriginal || q.group.needOriginal}</div>` : ''}
+        ${isWriting
+          ? `<div class="writing-box">
+               <div class="writing-hint">✍️ 按要点给分：写出你自己认为的关键漏洞或立意即可，<b>不要求和参考要点用词一致</b>，意思对上就能得分。</div>
+               <div class="ocr-bar">
+                 <button class="btn btn-ghost ocr-btn" onclick="ocrPick('${q.id}')">📷 拍照 / 选图识别</button>
+                 <button class="btn btn-ghost ocr-btn" onclick="voiceToggle('${q.id}')">🎙 语音输入</button>
+                 <span class="ocr-hint">手写稿拍照，或直接开口说，都能转成文字</span>
+               </div>
+               <input type="file" class="ocr-file" id="ocrf-${q.id}" accept="image/*" onchange="ocrTake('${q.id}', this)">
+               <div class="ocr-panel" id="ocrp-${q.id}"></div>
+               <div class="voice-panel" id="vcp-${q.id}"></div>
+               <textarea class="writing-input" id="wt-${q.id}" placeholder="在这里写下你的作文……（建议 ${minWords} 字左右）"
+                 oninput="onWrite('${q.id}', ${minWords})"></textarea>
+               <div class="wc-line"><span id="wc-${q.id}">0</span> 字 · 建议 ${minWords} 字</div>
+               <div class="bar" style="margin-bottom:0">
+                 <button class="btn btn-primary" onclick="gradeW('${q.id}')">📝 提交评分</button>
+                 <button class="btn btn-ghost" onclick="showRef('${q.id}')">参考要点</button>
+               </div>
+             </div>`
+          : q.opts.map((o, j) => `
+              <button class="option" data-q="${q.id}" data-i="${j}" onclick="pick('${q.id}', ${j})">
+                ${String.fromCharCode(65 + j)}. ${o}<span class="mark"></span>
+              </button>`).join('')}
+        <div class="explain" id="ex-${q.id}"></div>
+      </div>`);
+    if (isWriting) restoreDraft(q.id, minWords);
+  });
+  fabSync();
+}
+
+function setSubject(v) { curSubject = v; renderQuiz(); }
+function setYear(v) { curYear = v; renderQuiz(); }
+function setSource(v) { applyBankSource(v); renderQuiz(); }
+
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function pick(qid, i) {
+  if (revealed[qid]) return; // 已判分不可改
+  answers[qid] = i;
+  document.querySelectorAll(`[data-q="${qid}"]`).forEach(b => {
+    b.classList.toggle('selected', b.dataset.i == i);
+  });
+  fabSync(); // 同步悬浮按钮上的「已答 x/y」
+}
+
+/* ---------------- 悬浮交卷按钮 ----------------
+   随机测试 5 道题一屏放不下，「提交判分」在最顶上。
+   做到最后一题时不用再手动拉回去：滚过首屏，右下角浮出一颗胶囊。
+   · 全部答完 → 点一下直接判分，并把视线带到成绩
+   · 还有漏答 → 先变琥珀色提示还剩几题，再点一次才交（防误触） */
+let fabEl = null, fabTimer = null, fabArmed = false, fabTick = false;
+
+function fabStats() {
+  const sel = current.filter(q => q.opts && q.opts.length);
+  const done = sel.filter(q => answers[q.id] !== undefined).length;
+  return { total: sel.length, done, left: sel.length - done };
+}
+
+function fabSync() {
+  if (!fabEl) {
+    fabEl = document.createElement('button');
+    fabEl.id = 'fabSubmit';
+    fabEl.type = 'button';
+    fabEl.setAttribute('aria-label', '提交判分');
+    fabEl.innerHTML = '<span class="fab-count" id="fabCount"></span><span id="fabLabel">↑ 提交判分</span>';
+    fabEl.addEventListener('click', fabClick);
+    document.body.appendChild(fabEl);
+  }
+  fabPlace();
+  const { total, done, left } = fabStats();
+  const usable = document.body.dataset.view === 'quiz' && !quizGraded && total >= 2;
+  const show = usable && window.scrollY > 380;
+  if (usable && !fabArmed) {
+    document.getElementById('fabCount').textContent = `已答 ${done}/${total}`;
+    document.getElementById('fabLabel').textContent = '↑ 提交判分';
+  }
+  if (!show && fabArmed) fabDisarm();
+  fabEl.classList.toggle('on', show);
+  fabEl.dataset.left = left;
+}
+
+/* 右下角是宠物的地盘：宠物露在角落时，胶囊贴着它的左边、底边对齐，
+   两者互不遮挡；宠物被拖走或藏起来，就回到默认的右下角。 */
+function fabPlace() {
+  let right = window.innerWidth <= 860 ? 14 : 22;
+  let bottom = window.innerWidth <= 860 ? 176 : 138;
+  const pet = document.getElementById('petRoot');
+  if (pet) {
+    const r = pet.getBoundingClientRect();
+    const inCorner = r.width > 0 && r.right > window.innerWidth - 220 && r.bottom > window.innerHeight - 240;
+    if (inCorner) {
+      right = Math.round(window.innerWidth - r.left + 12);
+      bottom = Math.round(window.innerHeight - r.bottom);
+    }
+  }
+  fabEl.style.right = right + 'px';
+  fabEl.style.bottom = Math.max(20, bottom) + 'px';
+}
+
+function fabDisarm() {
+  fabArmed = false;
+  clearTimeout(fabTimer);
+  if (!fabEl) return;
+  fabEl.classList.remove('armed');
+  const { done, total } = fabStats();
+  document.getElementById('fabCount').textContent = `已答 ${done}/${total}`;
+  document.getElementById('fabLabel').textContent = '↑ 提交判分';
+}
+
+function fabClick() {
+  const { left } = fabStats();
+  if (left > 0 && !fabArmed) {   // 第一次点：先提醒还有几题没答
+    fabArmed = true;
+    fabEl.classList.add('armed');
+    document.getElementById('fabLabel').textContent = `还有 ${left} 题未答 · 再点一次交卷`;
+    clearTimeout(fabTimer);
+    fabTimer = setTimeout(fabDisarm, 3600);
+    return;
+  }
+  fabDisarm();
+  submitAll();
+  const score = document.getElementById('quizScore');
+  if (score) score.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+window.addEventListener('scroll', function () {
+  if (fabTick) return;
+  fabTick = true;
+  requestAnimationFrame(function () { fabTick = false; fabSync(); });
+}, { passive: true });
+
+function submitAll() {
+  if (!current.length) return;
+  let freshRight = 0, freshWrong = 0;
+  current.forEach(q => {
+    const isWriting = !q.opts || q.opts.length === 0;
+    const ex = document.getElementById('ex-' + q.id);
+    // 写作题：有内容则评分，无内容则展示参考要点
+    if (isWriting) {
+      revealed[q.id] = true;
+      const ta = document.getElementById('wt-' + q.id);
+      if (ta && ta.value.replace(/\s/g, '').length >= 80) {
+        gradeW(q.id);
+      } else {
+        ex.classList.add('show');
+        ex.innerHTML = `<div class="verdict" style="color:var(--brand)">📝 还没写内容——可以先构思，或点「参考要点」看思路。</div>
+          <div style="white-space:pre-line">${q.why}</div>`;
+      }
+      return;
+    }
+    if (answers[q.id] === undefined) return; // 未作答跳过
+    const first = !revealed[q.id];
+    revealed[q.id] = true;
+    const correct = answers[q.id] === q.ans;
+    document.querySelectorAll(`[data-q="${q.id}"]`).forEach(b => {
+      const idx = +b.dataset.i;
+      if (idx === q.ans) { b.classList.add('correct'); b.querySelector('.mark').textContent = '✓'; }
+      else if (idx === answers[q.id]) { b.classList.add('wrong'); b.querySelector('.mark').textContent = '✗'; }
+      b.classList.remove('selected');
+    });
+    ex.classList.add('show');
+    ex.innerHTML = `<div class="verdict" style="color:${correct ? 'var(--good)' : 'var(--bad)'}">${correct ? '✅ 回答正确' : '❌ 回答错误'}</div>${q.why}`;
+    if (!correct) wrongSet.add(q.id);
+    if (first) { correct ? freshRight++ : freshWrong++; }
+  });
+  save();
+  if (freshRight + freshWrong) { bumpStat('q', freshRight + freshWrong); bumpStat('right', freshRight); }
+  renderScore();
+  quizGraded = true;
+  fabSync();
+  if (window.Pet && (freshRight + freshWrong) > 0) {
+    Pet.exp(
+      freshRight * 2 + freshWrong,
+      freshRight ? `你答对了 ${freshRight} 题，我跟着学了不少` : '错题也是收获，我记住了'
+    );
+  }
+}
+
+// ================= 写作评分引擎 =================
+const DRAFT_PREFIX = 'opc199_draft_';
+const WSCORE_KEY = 'opc199_wscore';
+
+// 记录写作练习成绩（同一题目保留最新一次）
+function saveWScore(id, score, full) {
+  try {
+    const all = JSON.parse(localStorage.getItem(WSCORE_KEY) || '{}');
+    all[id] = { score, full, t: Date.now() };
+    localStorage.setItem(WSCORE_KEY, JSON.stringify(all));
+  } catch (e) { /* 忽略存储异常 */ }
+}
+function writingStats() {
+  try {
+    const all = Object.values(JSON.parse(localStorage.getItem(WSCORE_KEY) || '{}'));
+    if (!all.length) return { n: 0, rate: 0 };
+    const rate = all.reduce((s, x) => s + x.score / (x.full || 1), 0) / all.length;
+    return { n: all.length, rate: Math.round(rate * 100) };
+  } catch (e) { return { n: 0, rate: 0 }; }
+}
+
+function restoreDraft(id, minWords) {
+  const ta = document.getElementById('wt-' + id);
+  if (!ta) return;
+  const d = localStorage.getItem(DRAFT_PREFIX + id);
+  if (d) { ta.value = d; updateWC(id, minWords); }
+}
+function onWrite(id, minWords) {
+  const ta = document.getElementById('wt-' + id);
+  if (!ta) return;
+  localStorage.setItem(DRAFT_PREFIX + id, ta.value);
+  updateWC(id, minWords);
+}
+function updateWC(id, minWords) {
+  const ta = document.getElementById('wt-' + id);
+  const el = document.getElementById('wc-' + id);
+  if (!ta || !el) return;
+  const n = ta.value.replace(/\s/g, '').length;
+  el.textContent = n;
+  if (el.parentElement) el.parentElement.classList.toggle('ok', n >= minWords * 0.9);
+}
+
+function showRef(id) {
+  const q = findQ(id);
+  const ex = document.getElementById('ex-' + id);
+  if (!q || !ex) return;
+  const ready = !!(window.BYOK && BYOK.ready());
+  ex.classList.add('show');
+  ex.innerHTML = `<div class="verdict" style="color:var(--brand)">📖 参考要点（仅供对照，不必照抄）</div>
+    <div style="white-space:pre-line">${q.why}</div>
+    <div class="ai-review">
+      <div class="ai-head"><span class="ai-tag">AI</span>深度解析</div>
+      <div class="ai-sub">上面的要点只是一份清单，告诉你「能写什么」。接上模型后，可以让它把审题、立意、结构骨架和具体的攻击话术讲透${
+        ready ? `（当前用 ${aiEsc(BYOK.active())} · ${aiEsc(BYOK.model())}）` : '（需先在「模型配置」里接入）'
+      }。</div>
+      <div id="aip-${id}">
+        ${AI_PLAN[id] ? aiPlanHtml(id) : `<div class="bar" style="margin:10px 0 0"><button class="btn btn-primary" onclick="aiExplain('${id}')">用 AI 展开解析</button></div>`}
+      </div>
+    </div>
+    <div class="bar" style="margin:12px 0 0"><button class="btn btn-ghost" onclick="gradeW('${id}')">回到评分</button></div>`;
+}
+
+/* ================= 写作：AI 深度解析（走 BYOK 配置的模型） ================= */
+const AI_PLAN_KEY = 'opc199_aiplan';
+// 解析结果是花钱换来的，存到本机，下次打开同一题直接看，不用重复调用
+const AI_PLAN = (function () {
+  try { return JSON.parse(localStorage.getItem(AI_PLAN_KEY) || '{}') || {}; }
+  catch (e) { return {}; }
+})();
+const AI_PLAN_BUSY = {};
+
+function aiPlanSave() {
+  try {
+    const ids = Object.keys(AI_PLAN);
+    if (ids.length > 40) ids.slice(0, ids.length - 40).forEach(function (k) { delete AI_PLAN[k]; });
+    localStorage.setItem(AI_PLAN_KEY, JSON.stringify(AI_PLAN));
+  } catch (e) { /* 存不下不影响本次使用 */ }
+}
+
+function aiPlanHtml(id) {
+  const d = AI_PLAN[id];
+  if (!d) return '';
+  return `<div class="ai-body" style="white-space:pre-line">${aiEsc(d.text)}</div>
+    <div class="ai-foot">由 ${aiEsc(d.model)} 生成${d.ms ? ' · 用时 ' + Math.round(d.ms / 100) / 10 + ' 秒' : ''} · 解析是在本地要点之外补的思路，最终以阅卷标准为准</div>
+    <div class="bar" style="margin:10px 0 0">
+      <button class="btn btn-ghost" onclick="aiExplain('${id}', true)">重新生成</button>
+    </div>`;
+}
+
+async function aiExplain(id, force) {
+  const slot = document.getElementById('aip-' + id);
+  const q = findQ(id);
+  if (!slot || !q) return;
+  if (AI_PLAN_BUSY[id]) return;
+  if (!force && AI_PLAN[id]) { slot.innerHTML = aiPlanHtml(id); return; }
+  if (!window.BYOK) {
+    slot.innerHTML = `<div class="ai-body err">AI 模块没有加载成功，刷新页面后再试。</div>`;
+    return;
+  }
+  if (!BYOK.ready()) {
+    slot.innerHTML = `<div class="ai-body">还没有接入模型。解析要用你自己的接口地址和 Key 调用大模型，配置一次就能一直用，<b>Key 只存在本机</b>。</div>
+      <div class="bar" style="margin:10px 0 0"><button class="btn btn-primary" onclick="render('byok')">去配置模型 →</button></div>`;
+    return;
+  }
+
+  const rb = (window.WRITING_RUBRIC || {})[id] || {};
+  const isAE = rb.type === '论证有效性分析' || /论证有效性分析/.test(q.cat || '');
+  const model = BYOK.model();
+
+  const common = `输出用纯文本，按下面的【】分节，不要用 Markdown 符号（不要 #、**、-）。只依据给定材料，不要编造材料里没有的内容。每条判断都要具体，禁止「论证不充分」「有待加强」这类空话。总字数 900 字以内，中文。`;
+
+  const sysAE = `你是一位管理类联考（199 管综）写作阅卷组的老师，专门讲论证有效性分析。请针对给定材料写一份考生可以直接照着动笔的解析，格式如下：
+
+【一句话审题】
+用一句话说清材料想证明什么、值不值得攻。
+
+【材料的论证链条】
+从哪个前提出发，经过哪几步，最后得出什么结论。
+
+【可攻击的漏洞】写 4-6 条，每条固定三行：
+第 1 条
+原文位置：引用材料里的原话片段
+问题：属于哪类逻辑错误（如以偏概全、不当类比、因果倒置、偷换概念、忽略他因）
+怎么攻：一句可以直接写进作文的质疑
+
+【最值得写的两条】
+从上面挑出最有分量的两条，说明为什么它们比别的更好攻。
+
+【结构提纲】
+开头：怎么引材料、怎么亮态度
+主体：三段各攻哪一条
+结尾：怎么收束
+
+【容易失分的地方】
+2-3 条具体提醒，例如哪些句子看着像漏洞其实攻不动。
+
+【示范段落】
+一段 120 字左右的正文示范，可直接参考句式。
+
+${common}`;
+
+  const sysLT = `你是一位管理类联考（199 管综）写作阅卷组的老师，专门讲论说文。请针对给定材料写一份考生可以直接照着动笔的解析，格式如下：
+
+【一句话审题】
+用一句话说清材料的核心议题。
+
+【关键词与命题意图】
+材料里哪几个词最关键，命题人想让你谈什么。
+
+【推荐立意】写 3 个，每个两行：
+立意一：一句话说清观点（加上「为什么立得住」）
+…
+
+【最稳的一个】
+从三个里挑一个最不容易跑题、也最好展开的，说明理由。
+
+【结构提纲】
+开头：怎么切入、怎么亮中心论点
+分论点一／二／三：各写什么，配什么论据
+结尾：怎么升华但不喊口号
+
+【可用的论据】
+4-6 条具体例子（管理实践、历史、社会现象皆可），每条一句，避免「司马迁」「爱迪生」这类烂大街素材。
+
+【容易跑题或写空的地方】
+2-3 条具体提醒。
+
+【示范段落】
+一段 120 字左右的开头示范。
+
+${common}`;
+
+  const user = `【文体】${rb.type || q.cat || q.subject || ''}
+【题目／材料】
+${String(q.q || '').slice(0, 2000)}
+
+【本地参考要点】
+${String(q.why || '').slice(0, 1200) || '无'}`;
+
+  AI_PLAN_BUSY[id] = true;
+  slot.innerHTML = `<div class="ai-body"><span class="byok-spin"></span>正在写解析…（首次调用通常 10–30 秒）</div>
+    <div class="ai-foot">请求已发往 ${aiEsc(BYOK.active())} · ${aiEsc(model)}</div>`;
+
+  let res;
+  try {
+    res = await BYOK.chat([
+      { role: 'system', content: isAE ? sysAE : sysLT },
+      { role: 'user', content: user }
+    ], { maxTokens: 2000 });
+  } catch (e) {
+    res = { ok: false, error: (e && e.message) || '请求失败' };
+  }
+  AI_PLAN_BUSY[id] = false;
+
+  if (!res || !res.ok) {
+    slot.innerHTML = `<div class="ai-body err">${aiEsc((res && res.error) || '请求失败')}</div>
+      <div class="bar" style="margin:10px 0 0">
+        <button class="btn btn-ghost" onclick="aiExplain('${id}', true)">重试</button>
+        <button class="btn btn-ghost" onclick="render('byok')">检查模型配置</button>
+      </div>`;
+    return;
+  }
+
+  const text = String(res.text || '').trim();
+  if (!text) {
+    slot.innerHTML = `<div class="ai-body err">模型没有返回内容。换一个模型再试，或稍后重试。</div>
+      <div class="bar" style="margin:10px 0 0"><button class="btn btn-ghost" onclick="aiExplain('${id}', true)">重试</button></div>`;
+    return;
+  }
+
+  AI_PLAN[id] = { text, model, ms: res.ms || 0, t: Date.now() };
+  aiPlanSave();
+  slot.innerHTML = aiPlanHtml(id);
+}
+
+// 核心评分：按要点覆盖给分，表达不同也能识别
+// 通用逻辑词不具区分度（任何作文都会出现），不能单独作为命中依据
+const GENERIC_WORDS = new Set([
+  '未必', '不等于', '推不出', '不能推出', '忽略', '其他因素', '其他原因',
+  '过于绝对', '自相矛盾', '矛盾', '前后矛盾', '概念混淆', '偷换',
+  '以偏概全', '不当类比', '类比不当', '简单类比', '不能类比',
+  '方式', '关系', '问题', '原因', '因素', '方面', '部分', '简单', '不一定'
+]);
+
+// 判定单个要点是否被触及：需命中 1 个长词（≥3字）或 2 个专属短词
+function matchPoint(flat, keys) {
+  const spec = keys.filter(k => k.length >= 2 && !GENERIC_WORDS.has(k) && flat.includes(k));
+  const longHits = spec.filter(k => k.length >= 3);
+  return {
+    hits: spec,
+    hit: longHits.length >= 1 || spec.length >= 2,
+    strong: spec.length >= 2 && longHits.length >= 1
+  };
+}
+
+function gradeWriting(q, text) {
+  const r = (window.WRITING_RUBRIC || {})[q.id];
+  if (!r) return null;
+  const body = (text || '').trim();
+  const flat = body.replace(/\s/g, '');
+  const words = flat.length;
+  const paras = body.split(/\n+/).map(s => s.trim()).filter(s => s.length >= 12);
+  const isAE = r.type === '论证有效性分析';
+
+  const items = isAE ? (r.points || []) : (r.theses || []);
+  const matched = [], missed = [];
+  items.forEach(p => {
+    const m = matchPoint(flat, p.keys);
+    if (m.hit) matched.push({ p: p.p, keys: p.keys, hits: m.hits, strong: m.strong });
+    else missed.push(p);
+  });
+
+  const dims = [];
+  let total = 0, full = 0;
+
+  if (isAE) {
+    // 1. 漏洞识别与析理 24 分
+    const need = Math.min(r.needPoints || 4, items.length);
+    const unit = 24 / need;
+    let ps = matched.reduce((s, m) => s + unit * (m.strong ? 1 : 0.55), 0);
+    ps = Math.min(24, ps);
+    dims.push({ name: '漏洞识别与析理', got: ps, full: 24,
+      note: `识别 ${matched.length} 处（析理到位 ${matched.filter(m => m.strong).length} 处），满分需 ${need} 处` });
+    total += ps; full += 24;
+
+    // 2. 结构与表达 4 分
+    let st = 0;
+    st += paras.length >= 3 ? 1.5 : (paras.length === 2 ? 1 : 0);
+    if (/(材料|原文|作者|上述)[^。]{0,20}(存在|有以下|问题|漏洞|缺陷)/.test(body)) st += 1;
+    if (/(综上|总之|由此可见|因此)/.test(flat.slice(-160))) st += 1;
+    if (/(偷换概念|以偏概全|不当类比|类比不当|充分条件|必要条件|自相矛盾|概念混淆|强加因果|过度引申)/.test(body)) st += 0.5;
+    st = Math.min(4, st);
+    dims.push({ name: '结构与表达', got: st, full: 4, note: `${paras.length} 段${st >= 3.5 ? '，结构完整' : '，可加强总起与收尾'}` });
+    total += st; full += 4;
+
+    // 3. 篇幅 2 分
+    const ws = words >= 550 ? 2 : words >= 450 ? 1.5 : words >= 350 ? 1 : 0.5;
+    dims.push({ name: '篇幅', got: ws, full: 2, note: `${words} 字（建议 600 字左右）` });
+    total += ws; full += 2;
+  } else {
+    // 1. 立意切题 15 分
+    let best = null;
+    matched.forEach(m => { const rate = m.hits.length / m.keys.length; if (!best || rate > best.rate) best = { ...m, rate }; });
+    let ts = 4, tnote = '未检测到明显切题的立意关键词，建议开篇明确观点';
+    if (best) {
+      if (best.rate >= 0.45) { ts = 15; tnote = `立意鲜明：${best.p}`; }
+      else if (best.rate >= 0.28) { ts = 12.5; tnote = `立意基本切题：${best.p}`; }
+      else { ts = 9.5; tnote = `略有涉及：${best.p}（建议开篇点明主旨）`; }
+    }
+    dims.push({ name: '立意切题', got: ts, full: 15, note: tnote });
+    total += ts; full += 15;
+
+    // 2. 论证充分性 12 分
+    let arg = 0;
+    arg += paras.length >= 4 ? 4 : paras.length === 3 ? 3 : paras.length === 2 ? 1.5 : 0;
+    const uniqSub = new Set(body.match(/(首先|其次|再次|最后|一方面|另一方面|第一|第二|其一|其二)/g) || []).size;
+    arg += uniqSub >= 2 ? 4 : uniqSub === 1 ? 2 : 0;
+    const hasEg = /(例如|比如|譬如|举例|以.{1,10}为例|正如)/.test(body);
+    arg += hasEg ? 4 : 0;
+    arg = Math.min(12, arg);
+    dims.push({ name: '论证充分性', got: arg, full: 12,
+      note: `${paras.length} 段 · 分论点标志 ${uniqSub} 个 · ${hasEg ? '有' : '缺'}例证` });
+    total += arg; full += 12;
+
+    // 3. 结构完整 5 分
+    let st = 0;
+    const firstLine = (body.split(/\n/)[0] || '').trim();
+    const hasTitle = firstLine.length > 0 && firstLine.length <= 25 && !/[。！？]/.test(firstLine);
+    if (hasTitle) st += 1.5;
+    if (best && best.keys.some(k => k.length >= 2 && flat.slice(0, 90).includes(k))) st += 1.5;
+    if (/(综上|总之|因此|所以|可见)/.test(flat.slice(-120))) st += 2;
+    st = Math.min(5, st);
+    dims.push({ name: '结构完整', got: st, full: 5,
+      note: `${hasTitle ? '有标题' : '建议加标题'}${st >= 4 ? '，首尾呼应' : ''}` });
+    total += st; full += 5;
+
+    // 4. 语言与篇幅 3 分
+    const ls = words >= 650 ? 3 : words >= 550 ? 2 : words >= 450 ? 1.2 : 0.6;
+    dims.push({ name: '语言与篇幅', got: ls, full: 3, note: `${words} 字（建议 700 字左右）` });
+    total += ls; full += 3;
+  }
+
+  // 篇幅不足整体降档（真实阅卷同样降档，避免短文章靠结构拿高分）
+  const minW = r.minWords || (isAE ? 600 : 700);
+  const ratio = words / minW;
+  const factor = ratio >= 0.9 ? 1 : ratio >= 0.7 ? 0.95 : ratio >= 0.5 ? 0.88 : ratio >= 0.3 ? 0.78 : 0.68;
+  total = total * factor;
+
+  return { total: Math.round(total * 2) / 2, full, dims, matched, missed, isAE, words, paras: paras.length, shortPenalty: factor < 1 };
+}
+
+function gradeLabel(score, full) {
+  const r = score / full;
+  if (r >= 0.86) return { t: '一类卷 · 优秀', c: 'var(--good)' };
+  if (r >= 0.7) return { t: '二类卷 · 良好', c: 'var(--brand)' };
+  if (r >= 0.53) return { t: '三类卷 · 及格', c: 'var(--accent)' };
+  return { t: '四类卷 · 待提升', c: 'var(--bad)' };
+}
+
+function gradeW(id) {
+  const q = findQ(id);
+  const ta = document.getElementById('wt-' + id);
+  const ex = document.getElementById('ex-' + id);
+  if (!q || !ta || !ex) return;
+  const text = ta.value.trim();
+  if (text.replace(/\s/g, '').length < 80) {
+    ex.classList.add('show');
+    ex.innerHTML = `<div class="verdict" style="color:var(--bad)">内容还太短，先写下你的作文再评分（至少 80 字）。</div>`;
+    return;
+  }
+  const g = gradeWriting(q, text);
+  if (!g) { showRef(id); return; }
+  let firstGrade = false;
+  try { firstGrade = !(JSON.parse(localStorage.getItem(WSCORE_KEY) || '{}')[id]); } catch (e) { firstGrade = true; }
+  saveWScore(id, g.total, g.full);
+  const lb = gradeLabel(g.total, g.full);
+  const totalItems = g.matched.length + g.missed.length;
+  ex.classList.add('show');
+  ex.innerHTML = `
+    <div class="score-head">
+      <div class="score-big">${g.total}<span> / ${g.full}</span></div>
+      <div class="score-lv" style="color:${lb.c}">${lb.t}</div>
+    </div>
+    <div class="dims">
+      ${g.dims.map(d => `
+        <div class="dim-row">
+          <div class="dim-name">${d.name}</div>
+          <div class="dim-bar"><i style="width:${Math.max(0, Math.min(100, Math.round(d.got / d.full * 100)))}%"></i></div>
+          <div class="dim-val">${Math.round(d.got * 10) / 10}/${d.full}</div>
+          <div class="dim-note">${d.note}</div>
+        </div>`).join('')}
+    </div>
+    <div class="dim-note" style="display:block;font-size:11.5px;color:var(--muted);margin:-2px 0 16px">各维度为原始得分，总分为按篇幅调整后的最终分。</div>
+    <div class="pt-title">${g.isAE ? '已识别的漏洞' : '已命中的立意'}（${g.matched.length}/${totalItems}）</div>
+    <ul class="pt-list">
+      ${g.matched.map(m => `<li class="ok"><b>✓</b>${m.p}<span class="pt-hit">命中：${m.hits.join('、')}</span></li>`).join('')
+        || '<li class="none">暂未识别到要点——试着更明确地指出漏洞，或开篇亮明观点。</li>'}
+    </ul>
+    ${g.missed.length ? `
+      <div class="pt-title">还可以补充的角度（${g.missed.length}）</div>
+      <ul class="pt-list">
+        ${g.missed.map(m => `<li class="miss"><b>·</b>${m.p}</li>`).join('')}
+      </ul>` : ''}
+    ${g.shortPenalty ? `<div class="grade-tip" style="background:#fdeeee;color:#a33">⚠️ 篇幅明显不足，已按阅卷惯例整体降档。先把要点写足，再把字数补够。</div>` : ''}
+    <div class="grade-tip">💡 按要点覆盖估分，用于练习自检；真实阅卷还看分析深度与语言表达，别把分数当定论。</div>
+    <div class="bar" style="margin:12px 0 0">
+      <button class="btn btn-ghost" onclick="showRef('${id}')">对照参考要点</button>
+      <button class="btn btn-ghost" onclick="gradeW('${id}')">🔄 重新评分</button>
+    </div>
+    <div class="ai-review">
+      <div class="ai-head"><span class="ai-tag">AI</span>深度点评</div>
+      <div class="ai-sub">本地引擎只按要点覆盖估分。接入模型后，可以按阅卷维度给出具体批语和改写示例${
+        (window.BYOK && BYOK.ready()) ? `（当前用 ${BYOK.active()} · ${BYOK.model()}）` : '（需先在「模型配置」里接入）'
+      }。</div>
+      <div id="ai-${id}">
+        <div class="bar" style="margin:10px 0 0">
+          <button class="btn btn-primary" onclick="aiReview('${id}')">开始 AI 点评</button>
+        </div>
+      </div>
+    </div>
+  `;
+  if (window.Pet && firstGrade) {
+    Pet.exp(12 + Math.round(g.total / g.full * 10), `写完一篇作文，${g.total} 分`);
+  }
+  setTimeout(() => ex.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+}
+
+// ================= 写作：拍照 / 上传识别 =================
+// 走 BYOK 里配置的多模态模型，图片在本地压到长边 1400px 后直接发给用户自己的接口。
+const OCR_PROMPT = [
+  '这是一张手写作文的照片，请把其中的作文正文逐字转写成文本。',
+  '要求：',
+  '1. 只输出作文正文本身，不要输出姓名、考号、页码、页眉页脚、格子线说明；',
+  '2. 按原稿分段，每段之间空一行；',
+  '3. 划掉或涂掉的内容不要包含；',
+  '4. 认不清的字用「□」占位，不要猜测或编造；',
+  '5. 如果照片是倾斜、倒置或旋转的，按文字正常阅读方向转写；',
+  '6. 不要添加开场白、解释、评语，也不要使用 Markdown 标记。'
+].join('\n');
+
+const OCR_SNAP = {};
+
+function ocrPick(qid) {
+  const el = document.getElementById('ocrf-' + qid);
+  if (el) el.click();
+}
+
+function ocrClear(qid) {
+  const box = document.getElementById('ocrp-' + qid);
+  if (box) box.innerHTML = '';
+}
+
+function ocrUndo(qid) {
+  const ta = document.getElementById('wt-' + qid);
+  if (!ta || OCR_SNAP[qid] === undefined) return;
+  ta.value = OCR_SNAP[qid];
+  delete OCR_SNAP[qid];
+  ta.dispatchEvent(new Event('input'));
+  ocrClear(qid);
+}
+
+// 模型偶尔会加一句「以下是识别结果：」或用代码块包住，这里剥掉
+function cleanOcr(t) {
+  let s = String(t || '').replace(/\r\n/g, '\n').trim();
+  s = s.replace(/^```[a-zA-Z]*\n?/, '').replace(/\n?```\s*$/, '').trim();
+  const lines = s.split('\n');
+  if (lines.length > 1 &&
+      /^(以下是|下面是|这是|识别结果|转写结果|图片中的文字|作文正文)[^\n]{0,20}[：:]\s*$/.test(lines[0].trim())) {
+    lines.shift();
+  }
+  return lines.join('\n').trim();
+}
+
+async function ocrTake(qid, input) {
+  const file = input.files && input.files[0];
+  input.value = '';                       // 允许重复选同一张
+  if (!file) return;
+
+  const box = document.getElementById('ocrp-' + qid);
+  const ta = document.getElementById('wt-' + qid);
+  if (!box || !ta) return;
+
+  if (!window.BYOK) {
+    box.innerHTML = `<div class="ocr-err">AI 模块没有加载成功，刷新页面后再试。</div>`;
+    return;
+  }
+  if (!BYOK.ready()) {
+    box.innerHTML = `<div class="ocr-err">拍照识别要靠能看图的模型把字转写出来，现在还没接入模型。
+      配置一次就能一直用，图片直接发到你自己的接口，不经过我们这边。
+      <div class="bar" style="margin:9px 0 0"><button class="btn btn-primary" onclick="render('byok')">去配置模型 →</button></div></div>`;
+    return;
+  }
+
+  let img;
+  try {
+    img = await BYOK.readImage(file);
+  } catch (e) {
+    box.innerHTML = `<div class="ocr-err">这张图打不开（${aiEsc(e.message || '格式不支持')}）。
+      换成 JPG / PNG 再试；iPhone 的 HEIC 照片可以在相册里先截个图，或把相机格式设成「兼容性最佳」。</div>`;
+    return;
+  }
+
+  const kb = Math.max(1, Math.round(img.bytes / 1024));
+  box.innerHTML = `<div class="ocr-shot">
+    <img src="${img.dataUrl}" alt="待识别的作文照片">
+    <div class="ocr-meta">
+      <div class="t">正在识别图片里的文字…</div>
+      <div class="s">${img.note ? aiEsc(img.note) + ' · ' : ''}压缩后约 ${kb} KB · 通常 10–30 秒</div>
+      <div class="ocr-progress"><i></i></div>
+    </div>
+  </div>`;
+
+  let res;
+  try {
+    res = await BYOK.vision(img, OCR_PROMPT);
+  } catch (e) {
+    res = { ok: false, error: (e && e.message) || '请求失败' };
+  }
+
+  const fail = msg => {
+    box.innerHTML = `<div class="ocr-shot">
+      <img src="${img.dataUrl}" alt="未识别的作文照片">
+      <div class="ocr-meta">
+        <div class="ocr-err" style="margin:0"><b>没能识别：</b>${aiEsc(msg)}</div>
+        <div class="bar" style="margin:9px 0 0">
+          <button class="btn btn-ghost" onclick="ocrPick('${qid}')">重拍 / 换一张</button>
+          <button class="btn btn-ghost" onclick="render('byok')">检查模型配置</button>
+        </div>
+      </div>
+      <button class="ocr-x" onclick="ocrClear('${qid}')" title="收起">✕</button>
+    </div>`;
+  };
+
+  if (!res || !res.ok) { fail((res && res.error) || '请求失败'); return; }
+
+  const text = cleanOcr(res.text);
+  if (!text) { fail('模型这次没返回文字。照片太糊、反光或角度太偏都会这样，重拍一张正面平铺的。'); return; }
+
+  const before = ta.value;
+  const had = before.trim();
+  OCR_SNAP[qid] = before;
+  ta.value = had ? before.replace(/\s+$/, '') + '\n\n' + text : text;
+  ta.dispatchEvent(new Event('input'));
+  ta.scrollTop = ta.scrollHeight;
+
+  const secs = res.ms ? (Math.round(res.ms / 100) / 10).toFixed(1) + ' 秒' : '';
+  const n = text.replace(/\s/g, '').length;
+  box.innerHTML = `<div class="ocr-shot">
+    <img src="${img.dataUrl}" alt="已识别的作文照片">
+    <div class="ocr-meta">
+      <div class="t">已识别 ${n} 字${had ? '，接在原有内容后面' : '，已填进作文框'}</div>
+      <div class="s">手写字容易认错，提交评分前<b>对照原稿核一遍</b>，错字直接在框里改。</div>
+      <div class="ocr-ok" style="margin-top:5px">${secs ? '耗时 ' + secs + ' · ' : ''}${aiEsc(BYOK.visionModel ? BYOK.visionModel() : BYOK.model())}</div>
+      <div class="bar" style="margin:7px 0 0">
+        <button class="btn btn-ghost" onclick="ocrUndo('${qid}')">撤销这次识别</button>
+        <button class="btn btn-ghost" onclick="ocrPick('${qid}')">再拍一页</button>
+      </div>
+    </div>
+    <button class="ocr-x" onclick="ocrClear('${qid}')" title="收起">✕</button>
+  </div>`;
+}
+
+// ================= 写作：语音输入 =================
+// 两条路径，面板上可切换：
+//   native —— 浏览器实时听写（SpeechRecognition）：边说边出字，不花 token，但多数引擎不给标点
+//   api    —— 录一段再发给用户自己的 /audio/transcriptions（whisper 等）：标点断句准，需要先配语音模型
+const VOICE = {};
+
+function voiceNativeCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+
+function voiceToggle(qid) {
+  const st = VOICE[qid];
+  if (st && st.open) { voiceClose(qid); return; }
+  voiceOpen(qid);
+}
+
+function voiceOpen(qid) {
+  const ta = document.getElementById('wt-' + qid);
+  const box = document.getElementById('vcp-' + qid);
+  if (!ta || !box) return;
+  VOICE[qid] = {
+    open: true,
+    mode: (VOICE[qid] && VOICE[qid].mode) || (voiceNativeCtor() ? 'native' : 'api'),
+    state: 'idle', interim: '', err: '', pos: ta.selectionStart == null ? ta.value.length : ta.selectionStart,
+    rec: null, mr: null, chunks: null, stream: null, mime: '', discard: false
+  };
+  voiceRender(qid);
+}
+
+function voiceClose(qid) {
+  const st = VOICE[qid];
+  if (!st) return;
+  st.open = false;
+  if (st.state === 'rec' || st.state === 'start' || st.state === 'starting') {
+    st.discard = true;
+    voiceStop(qid);
+  }
+  const box = document.getElementById('vcp-' + qid);
+  if (box) box.innerHTML = '';
+}
+
+function voiceSetMode(qid, mode) {
+  const st = VOICE[qid];
+  if (!st || st.mode === mode) return;
+  if (st.state === 'rec' || st.state === 'starting' || st.state === 'start') { st.discard = true; voiceStop(qid); }
+  st.mode = mode; st.err = ''; st.interim = ''; st.state = 'idle';
+  voiceRender(qid);
+}
+
+function voiceElapsed(st) {
+  if (!st.t0 || st.state !== 'rec') return '';
+  const s = Math.max(0, Math.round((Date.now() - st.t0) / 1000));
+  return ' ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function voiceRender(qid) {
+  const st = VOICE[qid];
+  const box = document.getElementById('vcp-' + qid);
+  if (!st || !st.open || !box) return;
+
+  const nativeOk = !!voiceNativeCtor();
+  const apiOk = !!(window.BYOK && BYOK.ready());
+  const rec = st.state === 'rec' || st.state === 'start' || st.state === 'starting';
+  const busy = st.state === 'busy';
+
+  let label = '准备就绪';
+  if (busy) label = '正在转写录音…';
+  else if (rec) label = (st.mode === 'api' ? '正在录音' : '正在听') + voiceElapsed(st);
+  else if (st.lastChars) label = '已写入 ' + st.lastChars + ' 字';
+
+  const dot = st.err ? '' : `<span class="voice-dot ${rec ? 'live' : busy ? 'busy' : ''}"></span>`;
+  const btn = busy
+    ? `<button class="btn btn-ghost" disabled>转写中…</button>`
+    : rec
+      ? `<button class="btn btn-ghost" onclick="voiceStop('${qid}')">${st.mode === 'api' ? '⏹ 停止并转写' : '⏹ 停止听写'}</button>`
+      : `<button class="btn btn-primary" onclick="voiceStart('${qid}')">${st.mode === 'api' ? '🔴 开始录音' : '🎙 开始说话'}</button>`;
+
+  const note = st.mode === 'api'
+    ? (apiOk
+        ? `录音会整段发给你在「模型配置」里指定的语音模型（${aiEsc(BYOK.audioModel ? BYOK.audioModel() : 'whisper-1')}），断句和标点更准。单次最长 5 分钟。`
+        : '录音转写要调用你自己的接口：先在「模型配置」里填接口地址与 Key，并在「语音转写」里指定 whisper 这类模型。')
+    : (nativeOk
+        ? '用的是浏览器自带的听写服务，边说要边出字，一般不返回标点，需要自己补；说错了直接改作文框。'
+        : '这个浏览器没有实时听写能力（Safari、部分安卓浏览器常见），改用「录音转写」。');
+
+  box.innerHTML = `
+    <div class="voice-box">
+      <div class="voice-hd">
+        ${dot}
+        <span class="voice-st">${label}</span>
+        <span class="voice-tabs">
+          <button class="voice-tab ${st.mode === 'native' ? 'on' : ''}" onclick="voiceSetMode('${qid}','native')">实时听写</button>
+          <button class="voice-tab ${st.mode === 'api' ? 'on' : ''}" onclick="voiceSetMode('${qid}','api')">录音转写</button>
+        </span>
+      </div>
+      ${st.err ? `<div class="voice-err">${aiEsc(st.err)}</div>` : ''}
+      ${st.mode === 'native' ? `<div class="voice-live" id="vl-${qid}">${aiEsc(st.interim || '')}</div>` : ''}
+      <div class="bar" style="margin:0">
+        ${btn}
+        <button class="btn btn-ghost" onclick="voiceClose('${qid}')">收起</button>
+      </div>
+      <div class="voice-note">${note}</div>
+    </div>`;
+}
+
+function voiceLive(qid) {
+  const st = VOICE[qid];
+  const el = document.getElementById('vl-' + qid);
+  if (st && el) el.textContent = st.interim || '';
+}
+
+// 把一句话插到上次插入点之后，返回新的插入点
+function voiceInsert(ta, text, at) {
+  const t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (!t) return at;
+  const v = ta.value;
+  let p = (typeof at === 'number' && at >= 0 && at <= v.length) ? at : v.length;
+  const head = v.slice(0, p), tail = v.slice(p);
+  // 上一句没标点时补一个空格，避免两次听写的结果黏在一起
+  const sep = (head && !/[\s\n，。；：、！？…—）】」』""'']$/.test(head)) ? ' ' : '';
+  ta.value = head + sep + t + tail;
+  const np = p + sep.length + t.length;
+  ta.selectionStart = ta.selectionEnd = np;
+  ta.dispatchEvent(new Event('input'));      // 走页面上原有的字数统计与草稿保存
+  return np;
+}
+
+function voiceStart(qid) {
+  const st = VOICE[qid];
+  const ta = document.getElementById('wt-' + qid);
+  if (!st || !ta) return;
+  st.err = ''; st.interim = ''; st.discard = false;
+  st.pos = ta.selectionStart == null ? ta.value.length : ta.selectionStart;
+  if (st.mode === 'api') { voiceRecStart(qid); return; }
+
+  const Ctor = voiceNativeCtor();
+  if (!Ctor) {
+    st.mode = 'api';
+    st.err = '这个浏览器没有实时听写能力，已切到「录音转写」。';
+    voiceRender(qid); return;
+  }
+
+  let rec;
+  try { rec = new Ctor(); } catch (e) { st.err = '听写启动失败：' + ((e && e.message) || e); voiceRender(qid); return; }
+  rec.lang = 'zh-CN';
+  rec.continuous = true;
+  rec.interimResults = true;
+
+  rec.onstart = function () { st.state = 'rec'; st.t0 = Date.now(); voiceRender(qid); };
+
+  rec.onresult = function (ev) {
+    let interim = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const r = ev.results[i];
+      const txt = (r[0] && r[0].transcript) || '';
+      if (r.isFinal) {
+        st.pos = voiceInsert(ta, txt, st.pos);
+        st.lastChars = (st.lastChars || 0) + txt.replace(/\s/g, '').length;
+      } else {
+        interim += txt;
+      }
+    }
+    st.interim = interim.trim();
+    voiceLive(qid);
+  };
+
+  rec.onerror = function (ev) {
+    const code = ev.error || '';
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      st.err = '麦克风没有授权。在浏览器地址栏的权限设置里允许本页使用麦克风，再点开始。';
+    } else if (code === 'network') {
+      st.err = '实时听写要连浏览器厂商的语音服务，当前网络连不上。改用「录音转写」走你自己的接口更稳。';
+    } else if (code === 'no-speech') {
+      st.err = '没听到声音。靠近麦克风，或检查系统里默认的输入设备。';
+    } else if (code !== 'aborted') {
+      st.err = '听写出错：' + code;
+    }
+    if (code === 'network' || code === 'service-not-allowed') st.mode = 'api';
+    st.state = 'idle'; st.interim = '';
+    voiceRender(qid);
+  };
+
+  rec.onend = function () {
+    // 浏览器会在静音一段时间后自己收尾，用户没点停止就自动续上
+    if (st.state === 'rec' && st.autoRestart !== false && st.open) {
+      st.retry = (st.retry || 0) + 1;
+      if (st.retry <= 5) { try { rec.start(); return; } catch (e) { /* 落到下面的收尾 */ } }
+    }
+    st.state = 'idle'; st.interim = ''; st.retry = 0;
+    voiceRender(qid);
+  };
+
+  st.rec = rec;
+  st.autoRestart = true;
+  st.state = 'starting';
+  voiceRender(qid);
+  try { rec.start(); } catch (e) { st.state = 'idle'; st.err = '听写启动失败：' + ((e && e.message) || e); voiceRender(qid); }
+}
+
+function voiceStop(qid) {
+  const st = VOICE[qid];
+  if (!st) return;
+  clearInterval(st.tick); clearTimeout(st.timer);
+
+  if (st.mode === 'api') {
+    if (st.mr && st.mr.state !== 'inactive') { try { st.mr.stop(); } catch (e) { voiceStreamStop(st); st.state = 'idle'; } return; }
+    voiceStreamStop(st);
+    st.state = 'idle';
+    voiceRender(qid);
+    return;
+  }
+
+  st.autoRestart = false;
+  if (st.rec) { try { st.rec.stop(); } catch (e) { /* 已经停了 */ } }
+  st.rec = null;
+  st.state = 'idle'; st.interim = '';
+  voiceRender(qid);
+}
+
+/* ---------- 录音 → 你自己的 /audio/transcriptions ---------- */
+function voiceRecStart(qid) {
+  const st = VOICE[qid];
+  if (!st) return;
+  if (!window.BYOK || !BYOK.ready()) {
+    st.err = '录音转写要调用你自己的接口：先在「模型配置」里填地址与 Key，并在「语音转写」里指定 whisper 这类模型。';
+    voiceRender(qid); return;
+  }
+  if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    st.err = '这个浏览器不支持录音，或页面不是用 https / localhost 打开的（浏览器只在这两种情况下给麦克风）。';
+    voiceRender(qid); return;
+  }
+
+  st.state = 'start';
+  voiceRender(qid);
+
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+    .then(function (stream) {
+      const cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+      const mime = cands.filter(function (t) { return window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0] || '';
+      const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      st.mr = mr; st.stream = stream; st.chunks = []; st.mime = mr.mimeType || mime || 'audio/webm';
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) st.chunks.push(e.data); };
+      mr.onstop = function () { voiceStreamStop(st); voiceTranscribe(qid); };
+      mr.start();
+      st.state = 'rec';
+      st.t0 = Date.now();
+      st.tick = setInterval(function () { if (st.state === 'rec') voiceRender(qid); }, 1000);
+      st.timer = setTimeout(function () { if (st.state === 'rec') voiceStop(qid); }, 5 * 60 * 1000);
+      voiceRender(qid);
+    })
+    .catch(function (err) {
+      st.state = 'idle';
+      const n = (err && err.name) || '';
+      st.err = (n === 'NotAllowedError' || n === 'SecurityError')
+        ? '麦克风没被授权。在浏览器地址栏的权限里允许本页使用麦克风后再试。'
+        : (n === 'NotFoundError' ? '没找到麦克风设备。插上耳机麦或检查系统输入设备。' : '打不开麦克风：' + ((err && err.message) || n));
+      voiceRender(qid);
+    });
+}
+
+function voiceStreamStop(st) {
+  clearInterval(st.tick); clearTimeout(st.timer);
+  if (st.stream) { try { st.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* 已释放 */ } }
+  st.stream = null; st.mr = null;
+}
+
+async function voiceTranscribe(qid) {
+  const st = VOICE[qid];
+  const ta = document.getElementById('wt-' + qid);
+  if (!st || !ta) return;
+
+  if (st.discard) {                        // 面板关掉时停止的录音，不写进作文
+    st.discard = false; st.chunks = null; st.state = 'idle'; voiceRender(qid); return;
+  }
+
+  const blob = new Blob(st.chunks || [], { type: st.mime || 'audio/webm' });
+  st.chunks = null;
+  if (!blob.size) { st.state = 'idle'; st.err = '没录到声音。检查麦克风是否被静音，再试一次。'; voiceRender(qid); return; }
+
+  st.state = 'busy'; st.err = ''; voiceRender(qid);
+  let res;
+  try {
+    if (typeof BYOK.transcribe !== 'function') {
+      res = { ok: false, error: '当前加载的 AI 模块版本旧了，刷新页面（Ctrl+F5）后再试。' };
+    } else {
+      res = await BYOK.transcribe(blob, {});
+    }
+  } catch (e) { res = { ok: false, error: (e && e.message) || '转写失败' }; }
+
+  if (!st.open) { st.state = 'idle'; return; }
+  if (!res || !res.ok) {
+    st.state = 'idle'; st.err = (res && res.error) || '转写失败';
+    voiceRender(qid); return;
+  }
+
+  const txt = cleanOcr(res.text);
+  if (!txt) { st.state = 'idle'; st.err = '接口通了，但没识别出文字。靠近麦克风，说清楚一点再试。'; voiceRender(qid); return; }
+
+  st.pos = voiceInsert(ta, txt, st.pos);
+  st.lastChars = txt.replace(/\s/g, '').length;
+  st.lastMs = res.ms;
+  st.state = 'idle';
+  voiceRender(qid);
+}
+
+// ================= AI 深度点评（走 BYOK 配置的模型） =================
+const AI_BUSY = {};
+
+function aiEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+async function aiReview(id) {
+  const slot = document.getElementById('ai-' + id);
+  const q = findQ(id);
+  const ta = document.getElementById('wt-' + id);
+  if (!slot || !q || !ta) return;
+  if (AI_BUSY[id]) return;
+
+  const text = ta.value.trim();
+  if (text.replace(/\s/g, '').length < 80) {
+    slot.innerHTML = `<div class="ai-body err">先把作文写完整（至少 80 字），AI 才有内容可批。</div>`;
+    return;
+  }
+  if (!window.BYOK) {
+    slot.innerHTML = `<div class="ai-body err">AI 模块没有加载成功，刷新页面后再试。</div>`;
+    return;
+  }
+  if (!BYOK.ready()) {
+    slot.innerHTML = `<div class="ai-body">还没有接入模型。AI 点评要用你自己的接口地址和 Key 调用大模型，配置一次就能一直用，<b>Key 只存在本机</b>。</div>
+      <div class="bar" style="margin:10px 0 0"><button class="btn btn-primary" onclick="render('byok')">去配置模型 →</button></div>`;
+    return;
+  }
+
+  const g = gradeWriting(q, text);
+  const hits = g ? g.matched.map(m => m.p).join('；') : '';
+  const miss = g ? g.missed.map(m => m.p).join('；') : '';
+  const model = BYOK.model();
+
+  const sys = `你是一位管理类联考（199 管综）写作阅卷老师，熟悉论证有效性分析与论说文的评分标准。请按以下格式点评考生作文：
+1. 总评：一句话说明档次与最突出的问题。
+2. 分维度批语：立意、论证、结构、语言四项，每项 1-2 句，必须引用考生原文里的词句作依据。
+3. 最该改的一处：指出具体位置，并给出 60 字以内的改写示例。
+4. 下一步练习建议：一条，可执行。
+要求：只依据考生原文和题面判断，不要编造题面里没有的信息；语气直接具体，不说套话；总字数 600 字以内，用中文。`;
+
+  const user = `【文体】${q.subject || ''}
+【题目／材料】
+${String(q.q || '').slice(0, 1600)}
+
+【本地评分引擎参考】${g ? `按要点覆盖估分 ${g.total}/${g.full}，${g.words} 字，${g.paras} 段` : '无'}
+已覆盖要点：${hits || '未识别到'}
+可能遗漏：${miss || '无'}
+
+【考生作文】
+${text.slice(0, 4000)}`;
+
+  AI_BUSY[id] = true;
+  slot.innerHTML = `<div class="ai-body"><span class="byok-spin"></span>正在批改…（首次调用通常 10–30 秒）</div>
+    <div class="ai-foot">请求已发往 ${aiEsc(BYOK.active())} · ${aiEsc(model)}</div>`;
+
+  let res;
+  try {
+    res = await BYOK.chat([
+      { role: 'system', content: sys },
+      { role: 'user', content: user }
+    ], { maxTokens: 1200 });
+  } catch (e) {
+    res = { ok: false, error: (e && e.message) || '请求失败' };
+  }
+  AI_BUSY[id] = false;
+
+  if (!res || !res.ok) {
+    slot.innerHTML = `<div class="ai-body err">${aiEsc((res && res.error) || '请求失败')}</div>
+      <div class="bar" style="margin:10px 0 0">
+        <button class="btn btn-ghost" onclick="aiReview('${id}')">重试</button>
+        <button class="btn btn-ghost" onclick="render('byok')">检查模型配置</button>
+      </div>`;
+    return;
+  }
+
+  slot.innerHTML = `<div class="ai-body">${aiEsc(res.text)}</div>
+    <div class="ai-foot">由 ${aiEsc(model)} 生成${res.ms ? ' · 用时 ' + Math.round(res.ms / 100) / 10 + ' 秒' : ''} · AI 批语仅供参考，最终以阅卷标准为准</div>
+    <div class="bar" style="margin:10px 0 0">
+      <button class="btn btn-ghost" onclick="aiReview('${id}')">再评一次</button>
+    </div>`;
+}
+
+function renderScore() {
+  const scored = current.filter(q => (q.opts && q.opts.length) && answers[q.id] !== undefined);
+  const right = scored.filter(q => answers[q.id] === q.ans).length;
+  const writing = current.filter(q => !q.opts || !q.opts.length).length;
+  const el = document.getElementById('quizScore');
+  if (!el) return;
+  const line = scored.length
+    ? `已作答 <b>${scored.length}</b> / ${current.length - writing} 题，答对 <b>${right}</b> 题（${Math.round(right / scored.length * 100)}%）。做错的题已自动加入错题本。`
+    : (writing ? '本次为写作题，上方已给出按要点估分与改进角度。' : '请先作答再判分。');
+  el.innerHTML = `<div class="panel"><div class="score-line">${line}</div>
+    <div class="bar" style="margin-top:14px;margin-bottom:0"><button class="btn btn-primary" onclick="render('wrong')">去错题练习 →</button></div></div>`;
+}
+
+function renderWrong() {
+  const wrongQs = BANK_REAL.concat(BANK_MOCK).filter(q => wrongSet.has(q.id));
+  // 错题列表只放一行摘要：题干可能带表格/图，整段塞进列表会把卡片撑爆
+  const brief = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const oneLine = q => { const t = brief(q.q); return t.length > 90 ? t.slice(0, 90) + '…' : t; };
+  const cats = {};
+  wrongQs.forEach(q => { cats[q.subject] = cats[q.subject] || []; cats[q.subject].push(q); });
+  main.innerHTML = `
+    <div class="crumb"><span class="tag">04</span> / REVIEW</div>
+    <h1>错题练习</h1>
+    <div class="panel">
+      <h2>按科目分类</h2>
+      ${wrongQs.length === 0
+        ? `<div class="empty">暂无错题 🎉 去做几道测试吧，做错的题会自动出现在这里。</div>`
+        : Object.keys(cats).map(sub => `
+          <div style="margin-bottom:16px">
+            <div class="q-tag">${sub} · ${cats[sub].length} 题</div>
+            <ul class="wrong-list">
+              ${cats[sub].map(q => {
+                const isWriting = !q.opts || q.opts.length === 0;
+                // 错题本默认不暴露答案：不写「答案：X」，选项也不标绿，只留题型信息
+                const meta = [q.isMock ? '模拟题' : q.year + ' 年', q.cat].concat(isWriting ? ['写作题'] : []).join(' · ');
+                const grp = q.group
+                  ? `<details class="wrong-grp"><summary>共用材料 · 第 ${q.groupIdx} 问 / 共 ${q.groupTotal} 问 · 点开重看</summary><div style="margin-top:8px">${q.group.intro}</div></details>`
+                  : '';
+                const optHtml = isWriting ? '' : `<ul class="wrong-opts">${q.opts.map((o, j) => `
+                    <li class="wrong-opt">
+                      <span class="k">${String.fromCharCode(65 + j)}.</span>
+                      <span class="txt">${o}</span>
+                    </li>`).join('')}</ul>`;
+                return `
+                <li class="wrong-item">
+                  <div class="wrong-head">
+                    <div class="cat">${meta}</div>
+                    <div class="wrong-acts">
+                      <button class="btn btn-ghost" style="padding:6px 13px" onclick="retry('${q.id}')">重做</button>
+                      <button class="btn btn-ghost" style="padding:6px 13px" onclick="toggleWhy('${q.id}')">解析</button>
+                    </div>
+                  </div>
+                  <div class="wrong-q">${q.q}</div>
+                  ${q.fig || ''}
+                  ${(q.needOriginal || (q.group && q.group.needOriginal))
+                    ? `<div class="qfig-note" style="margin:0">⚠️ ${q.needOriginal || q.group.needOriginal}</div>` : ''}
+                  ${grp}
+                  ${optHtml}
+                </li>
+                <li id="why-${q.id}" style="display:none;list-style:none;background:#FAF8F3;border-radius:8px;padding:14px 16px;margin:4px 0 12px;font-size:13.5px;line-height:1.78;border-left:3px solid var(--brand)">${q.why}</li>`;
+              }).join('')}
+            </ul>
+          </div>`).join('')}
+    </div>
+    <div class="bar" style="margin-bottom:0">
+      <button class="btn btn-primary" onclick="render('quiz')">再来一轮测试 →</button>
+      ${wrongQs.length ? `<button class="btn btn-ghost" onclick="clearWrong()">清空错题本</button>` : ''}
+    </div>
+  `;
+}
+
+function toggleWhy(id) {
+  const el = document.getElementById('why-' + id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function retry(id) {
+  const q = findQ(id);
+  if (!q) return;
+  curSubject = q.subject; curYear = q.year;
+  forcedQ = q;
+  renderQuiz();
+}
+
+function clearWrong() {
+  wrongSet.clear(); save(); renderWrong();
+}
+
+// ================= 整卷模考：一套真题做完 + 手动计时 =================
+// 一年一套卷：数学 25 + 逻辑 30 + 写作 2 = 57 题 / 200 分，题号沿用原卷题号。
+// 计时完全手动：开始、暂停、+5 分钟、重新计时，倒计时到点自动交卷。
+const PAPER_KEY = 'opc199_paper_v2';
+const PAPER_SECS = [
+  { sub: '数学', label: '第一部分 · 数学', full: 75, tip: '建议 60–70 分钟', note: '1–15 题问题求解，16–25 题条件充分性判断，每题 3 分' },
+  { sub: '逻辑', label: '第二部分 · 逻辑推理', full: 60, tip: '建议 55–60 分钟', note: '26–55 题，每题 2 分' },
+  { sub: '写作', label: '第三部分 · 写作', full: 65, tip: '建议 60 分钟以上', note: '56 题论证有效性分析 30 分，57 题论说文 35 分' }
+];
+
+let PAPER = null;
+let pSetup = { year: '', min: 180, mode: 'down' };
+let pSheetOpen = false;
+let pLastSave = 0;
+
+function paperNum(q) {
+  const m = /-([mlw])(\d+)$/.exec(String(q && q.id));
+  return m ? +m[2] : 0;
+}
+function paperPool(year) {
+  return BANK_REAL.filter(q => q.year === year).slice().sort((a, b) => paperNum(a) - paperNum(b));
+}
+function paperW(q) { return !q.opts || !q.opts.length; }
+function paperPts(q) {
+  if (q.subject === '数学') return 3;
+  if (q.subject === '逻辑') return 2;
+  return /论说文/.test(q.cat || '') ? 35 : 30;
+}
+function draftText(id) {
+  try { return localStorage.getItem(DRAFT_PREFIX + id) || ''; } catch (e) { return ''; }
+}
+function draftWords(id) { return draftText(id).replace(/\s/g, '').length; }
+
+function fmtClock(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  const p = n => (n < 10 ? '0' : '') + n;
+  return h ? h + ':' + p(m) + ':' + p(s) : p(m) + ':' + p(s);
+}
+function fmtDur(sec) {
+  sec = Math.round(sec || 0);
+  const h = Math.floor(sec / 3600), m = Math.round(sec % 3600 / 60);
+  if (h && m) return h + ' 小时 ' + m + ' 分';
+  if (h) return h + ' 小时';
+  if (m) return m + ' 分';
+  return Math.max(1, sec) + ' 秒';
+}
+
+function elapsedOf(p) {
+  let e = p.base || 0;
+  if (p.running && p.startedAt) e += (Date.now() - p.startedAt) / 1000;
+  return e;
+}
+function paperElapsed() { return PAPER ? elapsedOf(PAPER) : 0; }
+function paperLeft() { return (PAPER.limit || 0) - paperElapsed(); }
+
+function paperSave() {
+  try { if (PAPER) localStorage.setItem(PAPER_KEY, JSON.stringify(PAPER)); } catch (e) { /* 存不下不影响本次 */ }
+}
+function paperLoad() {
+  try {
+    const o = JSON.parse(localStorage.getItem(PAPER_KEY) || 'null');
+    if (!o || !o.year || !paperPool(o.year).length) return null;
+    // 关掉页面时计时停走：重新打开先暂停，由用户决定什么时候继续
+    if (!o.submitted && o.running) { o.base = elapsedOf(o); o.running = false; o.startedAt = null; }
+    return o;
+  } catch (e) { return null; }
+}
+function paperRemove() {
+  PAPER = null;
+  try { localStorage.removeItem(PAPER_KEY); } catch (e) { /* 忽略 */ }
+}
+
+function renderPaper() {
+  if (!PAPER) PAPER = paperLoad();
+  if (!PAPER) return renderPaperSetup();
+  if (PAPER.submitted) return renderPaperResult();
+  renderPaperExam();
+}
+
+/* ---------------- 准备页 ---------------- */
+function renderPaperSetup() {
+  if (!pSetup.year || !paperPool(pSetup.year).length) pSetup.year = YEARS[0] || '';
+  const saved = paperLoad();
+  const resume = saved && !saved.submitted ? saved : null;
+  main.innerHTML = `
+    <div class="crumb"><span class="tag">03</span> / PAPER · 整套真题</div>
+    <h1>整卷模考</h1>
+    <div class="notice">按年份抽出一整套真题：数学 25 题 + 逻辑 30 题 + 写作 2 篇，共 <b>57 题 / 200 分</b>。计时由你自己掌握，交卷后统一判分，做错的选择题自动进错题本。</div>
+    ${resume ? `
+      <div class="panel resume-card">
+        <div class="q-tag">上次没做完</div>
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px">${resume.year} 年真题 · 已用 ${fmtDur(elapsedOf(resume))}</div>
+        <div class="dim" style="margin:0 0 12px">已作答 ${Object.keys(resume.answers || {}).length} 题 · 计时已暂停${resume.mode === 'down' ? ' · 剩余 ' + fmtClock(resume.limit - elapsedOf(resume)) : ''}</div>
+        <div class="bar" style="margin:0">
+          <button class="btn btn-primary" onclick="paperResume()">继续这份卷子 →</button>
+          <button class="btn btn-ghost" onclick="paperDiscard()">放弃掉</button>
+        </div>
+      </div>` : ''}
+    <div class="panel">
+      <h2>选一套年份</h2>
+      <div class="dim" style="margin:0 0 10px">${YEARS.length} 套真题都在，越新的越贴近当前题型。</div>
+      <div class="yr-grid">
+        ${YEARS.map(y => `<button class="yr-btn${y === pSetup.year ? ' on' : ''}" onclick="paperSetYear('${y}')">${y}</button>`).join('')}
+      </div>
+    </div>
+    <div class="panel">
+      <h2>计时方式</h2>
+      <div class="du-grid">
+        ${[[180, '180 分钟（标准）'], [150, '150 分钟'], [120, '120 分钟'], [90, '90 分钟']]
+          .map(x => `<button class="yr-btn${pSetup.mode === 'down' && pSetup.min === x[0] ? ' on' : ''}" onclick="paperSetDur(${x[0]})">${x[1]}</button>`).join('')}
+        <button class="yr-btn${pSetup.mode === 'up' ? ' on' : ''}" onclick="paperSetMode('up')">正计时 · 不限时</button>
+      </div>
+      <div class="du-custom">自定义 <input type="number" min="10" max="300" step="5" value="${pSetup.min}" onchange="paperSetMin(this.value)" aria-label="自定义分钟数"> 分钟
+        <span style="color:var(--muted);font-size:12px">（10–300 分钟）</span>
+      </div>
+      <div class="notice" style="margin:16px 0 0;background:#eef3ff;border-left-color:var(--brand);color:#3b5db0">⏱ 开始后随时能暂停、加 5 分钟、从头重新计时；倒计时走完会自动交卷。</div>
+    </div>
+    <div class="panel">
+      <h2>卷面结构</h2>
+      ${PAPER_SECS.map(s => `<div class="sec-row"><b>${s.label}</b><span class="t">${s.note}</span><span class="f">${s.full} 分</span></div>`).join('')}
+      <div class="sec-row"><b>合计</b><span class="t">原卷整套，不拆不跳</span><span class="f">200 分</span></div>
+      <div class="dim" style="margin:14px 0 0">写作交卷后按要点估分，不等于真实阅卷分；选择题按原卷分值直接判分。个别题的原卷图形无法从文本还原，题卡上会标注，不影响其余部分。</div>
+      <div class="bar" style="margin:16px 0 0">
+        <button class="btn btn-primary" onclick="paperStart()">开始考试 · ${pSetup.mode === 'up' ? '正计时' : pSetup.min + ' 分钟'} →</button>
+        <button class="btn btn-ghost" onclick="render('home')">先不考</button>
+      </div>
+    </div>
+  `;
+}
+
+function paperSetYear(y) { pSetup.year = y; renderPaperSetup(); }
+function paperSetDur(m) { pSetup.min = m; pSetup.mode = 'down'; renderPaperSetup(); }
+function paperSetMode(m) { pSetup.mode = m; renderPaperSetup(); }
+function paperSetMin(v) {
+  const n = parseInt(v, 10);
+  pSetup.min = Math.max(10, Math.min(300, isNaN(n) ? 180 : n));
+  pSetup.mode = 'down';
+  renderPaperSetup();
+}
+
+function paperStart() {
+  const year = pSetup.year || YEARS[0];
+  if (!paperPool(year).length) return;
+  const go = () => {
+    PAPER = {
+      year,
+      mode: pSetup.mode,
+      limit: pSetup.mode === 'up' ? 0 : (pSetup.min || 180) * 60,
+      base: 0, startedAt: Date.now(), running: true, started: true,
+      answers: {}, graded: {}, submitted: false, elapsed: 0
+    };
+    pSheetOpen = false;
+    paperSave();
+    renderPaperExam();
+    window.scrollTo({ top: 0 });
+  };
+  const old = paperLoad();
+  if (old && !old.submitted) {
+    paperDialog('开始一份新卷子？', `上次那份 ${old.year} 年真题还没交，开始新的会把它的答案和计时清掉。`, '开始新的', go);
+    return;
+  }
+  go();
+}
+
+function paperResume() {
+  PAPER = paperLoad();
+  if (!PAPER) return renderPaperSetup();
+  if (PAPER.submitted) return renderPaperResult();
+  renderPaperExam();
+}
+function paperDiscard() {
+  paperRemove();
+  renderPaperSetup();
+}
+
+/* ---------------- 考场 ---------------- */
+function paperBarHtml(list) {
+  const total = list.length;
+  return `<div class="exam-bar">
+    <div class="exam-top">
+      <div class="exam-clock" id="pClock">--:--<small>${PAPER.mode === 'up' ? '已用' : '剩余'}</small></div>
+      <div class="exam-meta"><span class="m-full">${PAPER.year} 年真题 · ${total} 题 · 200 分<br></span><span class="m-lite">${PAPER.year} · </span>已答 <b id="pAnswered">0</b> / ${total}</div>
+      <div class="exam-actions">
+        <button class="btn btn-ghost" onclick="paperToggleSheet()">答题卡</button>
+        <button class="btn btn-ghost" id="pPauseBtn" onclick="paperTogglePause()">${PAPER.running ? '⏸ 暂停' : '▶ 继续'}</button>
+        ${PAPER.mode === 'down' ? '<button class="btn btn-ghost" onclick="paperAddTime(5)">+5 分钟</button>' : ''}
+        <button class="btn btn-primary" onclick="paperAskSubmit()">交卷</button>
+      </div>
+    </div>
+    <div class="exam-prog${PAPER.running ? '' : ' paused'}" id="pProgBar"><i id="pProg"></i></div>
+    <div class="exam-foot"><span>题号即原卷题号 · 交卷后统一判分</span><button class="link-btn" onclick="paperResetClock()">重新计时</button></div>
+  </div>`;
+}
+
+function paperCardHtml(q) {
+  const no = paperNum(q);
+  const w = paperW(q);
+  const rb = (window.WRITING_RUBRIC || {})[q.id] || {};
+  const minWords = rb.minWords || 600;
+  const grp = q.group ? (q.groupIdx === 1
+    ? `<div class="q-group"><div class="q-group-hd"><span class="g-chip">共用材料</span>${q.group.label ? q.group.label + ' · ' : ''}本题共 ${q.groupTotal} 问，材料共用</div>${q.group.intro}</div>`
+    : `<details class="q-group-fold"><summary>共用材料 · 第 ${q.groupIdx} 问 / 共 ${q.groupTotal} 问 · 点开重看</summary><div class="q-group">${q.group.intro}</div></details>`) : '';
+  const needOrig = q.needOriginal || (q.group && q.group.needOriginal);
+  return `<div class="panel pq" id="pq-${q.id}">
+    <div class="q-tag">${no} 题 · ${q.cat}${w ? ' · ' + paperPts(q) + ' 分' : ''}</div>
+    ${grp}
+    <div class="q-title" style="white-space:pre-line"><span class="pq-no">${no}.</span>${q.q}</div>
+    ${q.fig || ''}
+    ${needOrig ? `<div class="qfig-note" style="margin:0 0 12px">⚠️ ${needOrig}</div>` : ''}
+    ${w ? `<div class="writing-box">
+        <div class="writing-hint">本题 ${paperPts(q)} 分。可以在下面打字作答，也可以写在纸上用拍照识别——两种都算作答。</div>
+        <div class="ocr-bar">
+          <button class="btn btn-ghost ocr-btn" onclick="ocrPick('${q.id}')">📷 拍照 / 选图识别</button>
+          <button class="btn btn-ghost ocr-btn" onclick="voiceToggle('${q.id}')">🎙 语音输入</button>
+        </div>
+        <input type="file" class="ocr-file" id="ocrf-${q.id}" accept="image/*" onchange="ocrTake('${q.id}', this)">
+        <div class="ocr-panel" id="ocrp-${q.id}"></div>
+        <div class="voice-panel" id="vcp-${q.id}"></div>
+        <textarea class="writing-input" id="wt-${q.id}" placeholder="在这里写下你的作文……（建议 ${minWords} 字左右）"
+          oninput="onWrite('${q.id}', ${minWords})"></textarea>
+        <div class="wc-line"><span id="wc-${q.id}">0</span> 字 · 建议 ${minWords} 字</div>
+      </div>`
+      : q.opts.map((o, j) => `<button class="option" data-pq="${q.id}" data-i="${j}" onclick="paperPick('${q.id}', ${j})">
+          ${String.fromCharCode(65 + j)}. ${o}<span class="mark"></span>
+        </button>`).join('')}
+  </div>`;
+}
+
+function renderPaperExam() {
+  if (!PAPER) return renderPaperSetup();
+  const list = paperPool(PAPER.year);
+  main.innerHTML = `
+    <div class="crumb"><span class="tag">03</span> / PAPER · ${PAPER.year} 年真题</div>
+    ${paperBarHtml(list)}
+    <div class="sheet" id="pSheet"></div>
+    <div id="pBody"></div>
+  `;
+  const body = document.getElementById('pBody');
+  PAPER_SECS.forEach(sec => {
+    const qs = list.filter(q => q.subject === sec.sub);
+    if (!qs.length) return;
+    body.insertAdjacentHTML('beforeend',
+      `<div class="paper-sec-hd"><span class="t">${sec.label}</span><span class="p">${qs.length} 题 · ${sec.full} 分</span><span class="m">${sec.tip} · ${sec.note}</span></div>`);
+    qs.forEach(q => body.insertAdjacentHTML('beforeend', paperCardHtml(q)));
+    qs.forEach(q => {
+      if (!paperW(q)) return;
+      const rb = (window.WRITING_RUBRIC || {})[q.id] || {};
+      restoreDraft(q.id, rb.minWords || 600);
+    });
+  });
+  list.forEach(q => {
+    const a = PAPER.answers[q.id];
+    if (a === undefined) return;
+    document.querySelectorAll('[data-pq="' + q.id + '"]').forEach(b => {
+      b.classList.toggle('selected', +b.dataset.i === a);
+    });
+  });
+  paperPaintBar();
+  paperPaintSheet();
+}
+
+function paperPick(id, i) {
+  if (!PAPER || PAPER.submitted) return;
+  PAPER.answers[id] = i;
+  document.querySelectorAll('[data-pq="' + id + '"]').forEach(b => {
+    b.classList.toggle('selected', +b.dataset.i === i);
+  });
+  paperPaintBar();
+  paperPaintSheet();
+  paperSave();
+}
+
+function paperAnsweredCount(list) {
+  return list.filter(q => PAPER.answers[q.id] !== undefined || (paperW(q) && draftWords(q.id) > 0)).length;
+}
+
+function paperPaintBar() {
+  if (!PAPER || PAPER.submitted) return;
+  const clock = document.getElementById('pClock');
+  if (clock) {
+    if (PAPER.mode === 'up') {
+      clock.innerHTML = fmtClock(paperElapsed()) + '<small>已用</small>';
+      clock.classList.remove('warn', 'danger');
+    } else {
+      const left = paperLeft();
+      clock.innerHTML = fmtClock(left) + '<small>剩余</small>';
+      clock.classList.toggle('warn', left <= 300 && left > 60);
+      clock.classList.toggle('danger', left <= 60);
+    }
+  }
+  const list = paperPool(PAPER.year);
+  const an = document.getElementById('pAnswered');
+  if (an) an.textContent = paperAnsweredCount(list);
+  const pg = document.getElementById('pProg');
+  if (pg) pg.style.width = Math.round(paperAnsweredCount(list) / list.length * 100) + '%';
+  const pb = document.getElementById('pPauseBtn');
+  if (pb) pb.textContent = PAPER.running ? '⏸ 暂停' : '▶ 继续';
+  const bar = document.getElementById('pProgBar');
+  if (bar) bar.classList.toggle('paused', !PAPER.running);
+}
+
+function paperPaintSheet() {
+  const box = document.getElementById('pSheet');
+  if (!box) return;
+  if (!pSheetOpen) { box.innerHTML = ''; return; }
+  const list = paperPool(PAPER.year);
+  box.innerHTML = `<div class="sheet-hd">答题卡 · 点号码跳到该题<button class="sheet-x" onclick="paperToggleSheet()">收起</button></div>`
+    + PAPER_SECS.map(sec => {
+      const qs = list.filter(q => q.subject === sec.sub);
+      if (!qs.length) return '';
+      return `<div class="sheet-row"><span class="sheet-lab">${sec.sub}</span>${qs.map(q => {
+        const has = PAPER.answers[q.id] !== undefined || (paperW(q) && draftWords(q.id) > 0);
+        return `<button class="sheet-cell ${has ? 'done' : 'idle'}" title="${paperNum(q)} 题 · ${has ? '已答' : '未答'}" onclick="paperJump('${q.id}')">${paperNum(q)}</button>`;
+      }).join('')}</div>`;
+    }).join('');
+}
+
+function paperToggleSheet() {
+  pSheetOpen = !pSheetOpen;
+  paperPaintSheet();
+}
+
+function paperJump(id) {
+  const el = document.getElementById('pq-' + id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.classList.add('pq-hit');
+  setTimeout(() => el.classList.remove('pq-hit'), 1400);
+}
+
+function paperTogglePause() {
+  if (!PAPER || PAPER.submitted) return;
+  if (PAPER.running) {
+    PAPER.base = paperElapsed();
+    PAPER.running = false;
+    PAPER.startedAt = null;
+  } else {
+    PAPER.startedAt = Date.now();
+    PAPER.running = true;
+    PAPER.started = true;
+  }
+  paperSave();
+  paperPaintBar();
+}
+
+function paperAddTime(min) {
+  if (!PAPER || PAPER.mode !== 'down') return;
+  PAPER.limit += (min || 5) * 60;
+  paperSave();
+  paperPaintBar();
+}
+
+function paperResetClock() {
+  if (!PAPER) return;
+  paperDialog('重新计时？', PAPER.mode === 'up' ? '已用时间会清零，从 00:00 重新开始。' : `剩余时间会重置为 ${Math.round((PAPER.limit || 0) / 60)} 分钟。`, '重新计时', () => {
+    PAPER.base = 0;
+    PAPER.startedAt = Date.now();
+    PAPER.running = true;
+    paperSave();
+    paperPaintBar();
+  });
+}
+
+/* ---------------- 交卷与判分 ---------------- */
+function paperDialog(title, body, okText, onOk) {
+  paperCloseDialog();
+  const mask = document.createElement('div');
+  mask.className = 'exam-mask';
+  mask.id = 'pMask';
+  mask.innerHTML = `<div class="exam-dlg">
+    <h2 style="margin:0 0 10px">${title}</h2>
+    <div style="font-size:13.5px;line-height:1.8;color:#555">${body}</div>
+    <div class="bar" style="margin:18px 0 0;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="paperCloseDialog()">取消</button>
+      <button class="btn btn-primary" id="pDlgOk">${okText}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(mask);
+  document.getElementById('pDlgOk').onclick = function () {
+    paperCloseDialog();
+    onOk();
+  };
+}
+function paperCloseDialog() {
+  const m = document.getElementById('pMask');
+  if (m) m.remove();
+}
+
+function paperAskSubmit() {
+  if (!PAPER || PAPER.submitted) return;
+  const list = paperPool(PAPER.year);
+  const blanks = list.filter(q => !paperW(q) && PAPER.answers[q.id] === undefined).length;
+  const wBlank = list.filter(q => paperW(q) && draftWords(q.id) < 80).length;
+  const left = PAPER.mode === 'down' ? fmtClock(paperLeft()) : fmtClock(paperElapsed());
+  paperDialog('确认交卷？',
+    `${PAPER.mode === 'down' ? '还剩 <b>' + left + '</b>，' : '已用 <b>' + left + '</b>，'}目前有 <b>${blanks}</b> 道选择题没作答${wBlank ? `、<b>${wBlank}</b> 篇写作没写或不足 80 字` : ''}。<br>交卷后选择题不能再改，写作按要点估分。`,
+    '确认交卷', function () { paperDoSubmit(false); });
+}
+
+function paperDoSubmit(auto) {
+  if (!PAPER || PAPER.submitted) return;
+  const list = paperPool(PAPER.year);
+  PAPER.elapsed = Math.round(paperElapsed());
+  PAPER.base = PAPER.elapsed;
+  PAPER.running = false;
+  PAPER.startedAt = null;
+
+  const graded = {};
+  list.forEach(q => {
+    if (paperW(q)) {
+      const text = draftText(q.id);
+      if (text.replace(/\s/g, '').length < 80) return;
+      const g = gradeWriting(q, text);
+      if (g) graded[q.id] = { total: g.total, full: g.full, dims: g.dims, words: g.words, shortPenalty: g.shortPenalty };
+      return;
+    }
+    if (PAPER.answers[q.id] !== undefined && PAPER.answers[q.id] !== q.ans) wrongSet.add(q.id);
+  });
+  save();
+  PAPER.graded = graded;
+  PAPER.submitted = true;
+  bumpStat('paper', 1);
+  PAPER.auto = !!auto;
+  paperSave();
+  renderPaperResult();
+  window.scrollTo({ top: 0 });
+
+  if (window.Pet) {
+    const ps = paperScore();
+    Pet.exp(30 + Math.round(ps.total / 200 * 20), `整套卷子做完了，${ps.total} 分`);
+  }
+}
+
+function paperTimeout() {
+  if (!PAPER || PAPER.submitted) return;
+  paperDoSubmit(true);
+}
+
+function paperScore() {
+  const graded = (PAPER && PAPER.graded) || {};
+  const list = paperPool(PAPER ? PAPER.year : '');
+  let mr = 0, mn = 0, lr = 0, ln = 0, ws = 0, wn = 0;
+  list.forEach(q => {
+    if (paperW(q)) {
+      wn++;
+      if (graded[q.id]) ws += graded[q.id].total;
+      return;
+    }
+    const right = PAPER.answers[q.id] === q.ans;
+    if (q.subject === '数学') { mn++; if (right) mr++; }
+    else { ln++; if (right) lr++; }
+  });
+  const wsRound = Math.round(ws * 2) / 2;
+  return {
+    math: { r: mr, n: mn, pts: mr * 3, full: 75 },
+    logic: { r: lr, n: ln, pts: lr * 2, full: 60 },
+    write: { pts: wsRound, n: wn, graded: Object.keys(graded).length, full: 65 },
+    total: Math.round((mr * 3 + lr * 2 + wsRound) * 2) / 2
+  };
+}
+
+/* ---------------- 成绩单 ---------------- */
+function renderPaperResult() {
+  if (!PAPER) return renderPaperSetup();
+  const list = paperPool(PAPER.year);
+  const s = paperScore();
+  const rate = s.total / 200;
+  const band = rate >= .85 ? { t: '优秀', c: 'var(--good)' }
+    : rate >= .72 ? { t: '良好', c: 'var(--brand)' }
+      : rate >= .58 ? { t: '合格', c: 'var(--accent)' } : { t: '待提升', c: 'var(--bad)' };
+  const wrongs = list.filter(q => !paperW(q) && PAPER.answers[q.id] !== undefined && PAPER.answers[q.id] !== q.ans);
+  const blanks = list.filter(q => !paperW(q) && PAPER.answers[q.id] === undefined);
+  const wMissing = list.filter(q => paperW(q) && draftWords(q.id) < 80);
+  const done = list.length - blanks.length - wMissing.length;
+
+  main.innerHTML = `
+    <div class="crumb"><span class="tag">03</span> / PAPER · 成绩单</div>
+    <h1>${PAPER.year} 年整卷成绩</h1>
+    ${PAPER.auto ? '<div class="notice">⏰ 倒计时走完了，系统已自动交卷——没做完的部分按 0 分计。</div>' : ''}
+    <div class="panel">
+      <div class="res-hero">
+        <div>
+          <div class="res-total">${s.total}<span> / 200</span></div>
+          <div class="score-lv" style="color:${band.c};margin-top:8px">${band.t} · 得分率 ${Math.round(rate * 100)}%</div>
+        </div>
+        <div class="res-meta">
+          用时 <b>${fmtDur(PAPER.elapsed || 0)}</b> · 作答 <b>${done}</b> / ${list.length} 题<br>
+          <span style="font-size:12px;color:var(--muted)">选择题按原卷分值计分；写作是按要点估分，不等于阅卷分，这里不做分数线预测。</span>
+        </div>
+      </div>
+      <div class="res-grid" style="margin-top:18px">
+        <div class="res-cell"><div class="n">数学 · 每题 3 分</div><div class="v">${s.math.pts}<span> / 75</span></div><div class="n">答对 ${s.math.r} / ${s.math.n}</div></div>
+        <div class="res-cell"><div class="n">逻辑 · 每题 2 分</div><div class="v">${s.logic.pts}<span> / 60</span></div><div class="n">答对 ${s.logic.r} / ${s.logic.n}</div></div>
+        <div class="res-cell"><div class="n">写作 · 要点估分</div><div class="v">${s.write.pts}<span> / 65</span></div><div class="n">${s.write.graded ? s.write.graded + ' 篇已成篇' : '没成篇，未计分'}</div></div>
+      </div>
+      <div class="bar" style="margin:18px 0 0">
+        <button class="btn btn-primary" onclick="paperRestart()">重考这一卷</button>
+        <button class="btn btn-ghost" onclick="paperDiscard()">换个年份</button>
+        <button class="btn btn-ghost" onclick="render('wrong')">去错题练习</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>答题卡</h2>
+      ${paperResultSheetHtml(list)}
+    </div>
+
+    ${wrongs.length ? `<div class="panel"><h2>错题解析 · ${wrongs.length} 题</h2>
+      <div class="dim" style="margin:-6px 0 8px">这些题已经进了错题本，过两天再做一遍。</div>
+      ${wrongs.map(paperReviewHtml).join('')}</div>` : ''}
+
+    ${blanks.length ? `<div class="panel"><h2>没作答 · ${blanks.length} 题</h2>
+      <div class="dim" style="margin:0 0 8px">按 0 分计：${blanks.map(q => paperNum(q)).join('、')} 题。</div>
+      <div style="font-size:13px;color:#7a5b00;line-height:1.8">卡住的题先对着解析弄懂思路，再重考整卷——考场上一道题超过 3 分钟就该跳过。</div></div>` : ''}
+
+    ${paperWritingResultHtml(list)}
+  `;
+}
+
+function paperResultSheetHtml(list) {
+  return PAPER_SECS.map(sec => {
+    const qs = list.filter(q => q.subject === sec.sub);
+    if (!qs.length) return '';
+    return `<div class="sheet-row"><span class="sheet-lab">${sec.sub}</span>${qs.map(q => {
+      if (paperW(q)) {
+        const ok = !!((PAPER.graded || {})[q.id]);
+        return `<span class="sheet-cell ${ok ? 'ok' : 'idle'}" title="${paperNum(q)} 题 · ${ok ? '已写' : '未写'}">${paperNum(q)}</span>`;
+      }
+      const a = PAPER.answers[q.id];
+      const cls = a === undefined ? 'idle' : (a === q.ans ? 'ok' : 'no');
+      const mark = a === undefined ? '' : (a === q.ans ? '✓' : '✗');
+      if (cls === 'no') {
+        return `<button class="sheet-cell no" title="${paperNum(q)} 题 · 看解析" onclick="paperJumpRv('${q.id}')">${paperNum(q)}${mark}</button>`;
+      }
+      return `<span class="sheet-cell ${cls}" title="${paperNum(q)} 题">${paperNum(q)}${mark}</span>`;
+    }).join('')}</div>`;
+  }).join('') + '<div class="sheet-legend">✓ 答对 · ✗ 答错（点号码看解析）· 虚线 = 没作答</div>';
+}
+
+function paperJumpRv(id) {
+  const el = document.getElementById('rv-' + id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function paperReviewHtml(q) {
+  const mine = PAPER.answers[q.id];
+  const mineTxt = mine === undefined ? '未答' : String.fromCharCode(65 + mine);
+  const ansTxt = String.fromCharCode(65 + q.ans);
+  return `<div class="rv" id="rv-${q.id}">
+    <div class="rv-hd"><b>${paperNum(q)}.</b><span class="rv-tag">${q.cat}</span>
+      <span class="rv-cmp">我选 <b class="${mine === q.ans ? 'g' : 'b'}">${mineTxt}</b> · 答案 <b class="g">${ansTxt}</b></span></div>
+    <div class="rv-why">${q.why}</div>
+  </div>`;
+}
+
+function paperRefBlock(q) {
+  const ready = !!(window.BYOK && BYOK.ready());
+  return `<details class="pref"><summary>📖 参考要点与 AI 解析</summary>
+    <div class="pref-body">
+      <div style="white-space:pre-line;font-size:13.5px;line-height:1.85">${q.why}</div>
+      <div class="ai-review" style="margin-top:14px">
+        <div class="ai-head"><span class="ai-tag">AI</span>深度解析</div>
+        <div class="ai-sub">${ready
+          ? `接上了 ${aiEsc(BYOK.active())} · ${aiEsc(BYOK.model())}，可以让它把审题、立意、结构骨架和可以写进作文的话讲透。`
+          : '在「模型配置」里接入自己的模型后，可以按阅卷维度展开讲解。'}</div>
+        <div id="aip-${q.id}">${AI_PLAN[q.id] ? aiPlanHtml(q.id) : `<div class="bar" style="margin:10px 0 0"><button class="btn btn-primary" onclick="aiExplain('${q.id}')">用 AI 展开解析</button></div>`}</div>
+      </div>
+    </div>
+  </details>`;
+}
+
+function paperWritingResultHtml(list) {
+  const ws = list.filter(paperW);
+  if (!ws.length) return '';
+  const graded = PAPER.graded || {};
+  return ws.map(q => {
+    const full = paperPts(q);
+    const s = graded[q.id];
+    if (!s) {
+      return `<div class="panel">
+        <h2>写作 · ${q.cat}（${full} 分）</h2>
+        <div class="dim" style="margin:0 0 12px">这一篇没成篇（不足 80 字），按 0 分计。</div>
+        ${paperRefBlock(q)}
+      </div>`;
+    }
+    const lb = gradeLabel(s.total, s.full || full);
+    return `<div class="panel">
+      <h2>写作 · ${q.cat}（${full} 分）</h2>
+      <div class="score-head">
+        <div class="score-big">${s.total}<span> / ${s.full || full}</span></div>
+        <div class="score-lv" style="color:${lb.c}">${lb.t}</div>
+      </div>
+      <div class="dims">
+        ${(s.dims || []).map(d => `<div class="dim-row">
+          <div class="dim-name">${d.name}</div>
+          <div class="dim-bar"><i style="width:${Math.max(0, Math.min(100, Math.round(d.got / d.full * 100)))}%"></i></div>
+          <div class="dim-val">${Math.round(d.got * 10) / 10}/${d.full}</div>
+          <div class="dim-note">${d.note}</div>
+        </div>`).join('')}
+      </div>
+      ${s.shortPenalty ? '<div class="grade-tip" style="background:#fdeeee;color:#a33">⚠️ 篇幅偏短，已按阅卷惯例整体降档。先在纸上写够字数，再谈表达。</div>' : ''}
+      ${paperRefBlock(q)}
+    </div>`;
+  }).join('');
+}
+
+function paperRestart() {
+  if (!PAPER) return renderPaperSetup();
+  const y = PAPER.year, mode = PAPER.mode, limit = PAPER.limit;
+  paperDialog('重考这一卷？', '选择题答案清空、计时归零，已写的作文草稿会保留，不用重新打一遍。', '开始重考', function () {
+    PAPER = {
+      year: y, mode, limit, base: 0, startedAt: Date.now(), running: true, started: true,
+      answers: {}, graded: {}, submitted: false, elapsed: 0
+    };
+    pSheetOpen = false;
+    paperSave();
+    renderPaperExam();
+    window.scrollTo({ top: 0 });
+  });
+}
+
+// 计时心跳：只有考试进行中才更新界面，走完自动交卷
+setInterval(function () {
+  if (!PAPER || PAPER.submitted || !PAPER.running) return;
+  if (PAPER.mode === 'down' && paperLeft() <= 0) { paperTimeout(); return; }
+  paperPaintBar();
+  if (Date.now() - pLastSave > 15000) { pLastSave = Date.now(); paperSave(); }
+}, 1000);
+
+// ================= 启动 =================
+document.querySelectorAll('.nav-item').forEach(b => {
+  b.addEventListener('click', () => render(b.dataset.view, b.dataset.subject || ''));
+});
+updateBadge();
+render('home');
+</script>
+</body>
+</html>

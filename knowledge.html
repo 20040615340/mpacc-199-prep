@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="199管综知识清单">
+<meta name="format-detection" content="telephone=no">
+<title>199 管综知识清单 · 数学 / 逻辑 / 写作</title>
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --card: #ffffff;
+    --ink: #2b2b2b;
+    --muted: #8a8a8a;
+    --line: #E7E2D7;
+    --brand: #2C5FB8;
+    --math: #2C5FB8;
+    --logic: #6C5CB5;
+    --write: #B87A2A;
+    --good: #1F7A52;
+    --shadow: 0 1px 2px rgba(28,25,18,.05), 0 10px 30px -16px rgba(28,25,18,.18);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-size: 15.5px; line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+
+  /* ---------- 布局 ---------- */
+  .layout { display: grid; grid-template-columns: 272px 1fr; align-items: start; }
+
+  /* 目录抽屉按钮 / 遮罩（桌面不显示） */
+  .toc-toggle, .toc-mask { display: none; }
+
+  /* ---------- 侧栏目录 ---------- */
+  .toc {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: #fff; border-right: 1px solid var(--line); padding: 22px 16px 30px;
+  }
+  .toc-brand { font-size: 15px; font-weight: 800; padding: 0 8px 4px; display: flex; align-items: center; gap: 8px; }
+  .toc-brand .dot { width: 12px; height: 12px; border-radius: 3px; background: var(--brand); }
+  .toc-sub { font-size: 11.5px; color: var(--muted); padding: 0 8px 14px; }
+
+  .toc-progress { background: #f7f6f1; border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+  .toc-progress .pv-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  .toc-progress .pv-top b { color: var(--ink); font-size: 13px; }
+  .pv-bar { height: 6px; background: #e6e3d8; border-radius: 20px; overflow: hidden; }
+  .pv-bar i { display: block; height: 100%; background: linear-gradient(90deg,#6b93f0,var(--brand)); border-radius: 20px; transition: width .3s; }
+
+  .toc-group { margin-bottom: 6px; }
+  .toc-l1 {
+    display: flex; align-items: center; gap: 8px; padding: 9px 8px; border-radius: 8px;
+    font-size: 14px; font-weight: 700; color: #333; text-decoration: none;
+  }
+  .toc-l1:hover { background: #f6f5ef; }
+  .toc-l1.active { background: #eef3ff; color: var(--brand); }
+  .toc-l1 .badge {
+    font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 20px;
+    background: #f0efe9; color: #777; margin-left: auto;
+  }
+  .toc-l1.active .badge { background: #dbe6ff; color: var(--brand); }
+  .toc-l2 {
+    display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 30px; border-radius: 7px;
+    font-size: 13px; color: #666; text-decoration: none;
+  }
+  .toc-l2:hover { background: #f6f5ef; color: #333; }
+  .toc-l2.active { background: #f0f5ff; color: var(--brand); font-weight: 600; }
+  .toc-l2 .mini { margin-left: auto; font-size: 10.5px; color: #aaa; font-variant-numeric: tabular-nums; }
+  .toc-foot { margin-top: 20px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  /* ---------- 主内容 ---------- */
+  main { padding: 34px 40px 90px; max-width: 1120px; margin: 0 auto; width: 100%; min-width: 0; }
+  @media (max-width: 900px) { main { padding: 26px 18px 70px; max-width: 100%; margin: 0; } }
+
+  .hero { margin-bottom: 34px; }
+  .hero h1 { font-size: 27px; margin: 0 0 8px; letter-spacing: .4px; }
+  .hero p { margin: 0; color: #666; font-size: 14px; }
+  .hero .meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .chip { font-size: 12px; padding: 4px 12px; border-radius: 20px; background: #fff; border: 1px solid var(--line); color: #666; }
+  .chip b { color: var(--ink); }
+  .legend {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    margin-top: 12px; font-size: 12px; color: #8a8a8a;
+  }
+  .legend .lg { display: inline-flex; align-items: center; gap: 5px; }
+  .legend .lg i { font-style: normal; font-size: 12px; letter-spacing: .6px; }
+  .legend .lg.d i { color: #5b6472; }
+  .legend .lg.i i { color: #c2801a; }
+
+  /* 一级章节 */
+  .chapter { margin-bottom: 46px; scroll-margin-top: 20px; }
+  .chapter-head {
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    padding-bottom: 12px; border-bottom: 2px solid var(--line); margin-bottom: 18px;
+  }
+  .chapter-head .no { font-size: 12px; font-weight: 800; color: #fff; background: var(--brand); padding: 2px 9px; border-radius: 6px; }
+  .chapter-head h2 { font-size: 22px; margin: 0; letter-spacing: .3px; }
+  .chapter-head .sc { font-size: 12.5px; color: var(--muted); }
+  .chapter.math .chapter-head .no { background: var(--math); }
+  .chapter.logic .chapter-head .no { background: var(--logic); }
+  .chapter.write .chapter-head .no { background: var(--write); }
+
+  /* 章内目录 */
+  .local-toc {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 22px; margin-bottom: 24px; box-shadow: var(--shadow);
+  }
+  .local-toc .lt-title { font-size: 12px; color: var(--muted); letter-spacing: 1px; margin-bottom: 10px; }
+  .local-toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 26px; }
+  @media (max-width: 620px) { .local-toc ol { columns: 1; } }
+  .local-toc li { break-inside: avoid; margin-bottom: 7px; font-size: 13.5px; }
+  .local-toc a { color: #33507e; text-decoration: none; display: inline-flex; gap: 7px; align-items: baseline; }
+  .local-toc a:hover { color: var(--brand); text-decoration: underline; }
+  .local-toc .li-no { font-size: 11px; color: #b0b0b0; font-variant-numeric: tabular-nums; }
+  .local-toc .li-pct { font-size: 11px; color: #aaa; }
+
+  /* 小节 */
+  .sec { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; box-shadow: var(--shadow); scroll-margin-top: 20px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .sec-head h3 { font-size: 16.5px; margin: 0; }
+  .sec-head .tag { font-size: 11px; padding: 1px 9px; border-radius: 20px; background: #f2f1eb; color: #777; }
+  .sec-head .sec-count { margin-left: auto; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sec-desc { font-size: 12.5px; color: var(--muted); margin: 2px 0 14px; }
+
+  /* 知识点清单 */
+  .klist { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+  .kitem {
+    display: flex; gap: 11px; padding: 9px 10px; border-radius: 9px;
+    cursor: pointer; transition: background .12s; align-items: flex-start;
+  }
+  .kitem:hover { background: #faf9f5; }
+  .kitem .box {
+    flex: none; width: 17px; height: 17px; border: 1.6px solid #cfc9ba; border-radius: 5px;
+    margin-top: 3px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #fff; transition: .15s;
+  }
+  .kitem.done .box { background: var(--good); border-color: var(--good); }
+  .kitem.done .kname { color: #b0b0b0; text-decoration: line-through; text-decoration-thickness: 1px; }
+  .kbody { flex: 1; min-width: 0; }
+  .krow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+  .kname { font-size: 14px; font-weight: 600; line-height: 1.55; }
+  .kdesc { font-size: 12.5px; color: var(--muted); line-height: 1.65; margin-top: 1px; }
+
+  /* 星级标注：难度（灰蓝）/ 重要度（琥珀），各 5 星 */
+  .stars { margin-left: auto; display: flex; gap: 12px; flex: none; white-space: nowrap; }
+  .stars .st { display: inline-flex; align-items: baseline; gap: 4px; }
+  .stars .st em {
+    font-style: normal; font-size: 10.5px; color: #8d8a83; letter-spacing: .3px;
+  }
+  .stars .st i {
+    font-style: normal; font-size: 13px; letter-spacing: 1.6px; line-height: 1;
+    font-family: "Segoe UI Symbol", "Apple Symbols", Arial, sans-serif;
+  }
+  .stars .st-d i { color: #cbc5b6; }
+  .stars .st-d i b { color: #55606f; font-weight: normal; }
+  .stars .st-i i { color: #ded4bd; }
+  .stars .st-i i b { color: #b8791a; font-weight: normal; }
+  .kitem.done .stars { opacity: .55; }
+
+  /* 公式表 */
+  .fgroup { margin-bottom: 22px; }
+  .fgroup:last-child { margin-bottom: 0; }
+  .fgroup .fg-title {
+    font-size: 13px; font-weight: 700; color: #444; margin-bottom: 8px;
+    padding-left: 9px; border-left: 3px solid var(--math);
+  }
+  .ftable { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ftable th {
+    text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px;
+    padding: 6px 10px; border-bottom: 1px solid var(--line); background: #fbfaf6;
+  }
+  .ftable td { padding: 8px 10px; border-bottom: 1px solid #f4f2ec; vertical-align: top; }
+  .ftable tr:last-child td { border-bottom: none; }
+  .ftable td.n { color: #555; width: 30%; }
+  .ftable td.f {
+    font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 14.5px;
+    color: #1f3b73; letter-spacing: .2px;
+  }
+  .ftable td.r { color: var(--muted); font-size: 12px; width: 30%; }
+  @media (max-width: 680px) {
+    .ftable, .ftable tbody, .ftable tr, .ftable td, .ftable th { display: block; width: 100%; }
+    .ftable thead { display: none; }
+    .ftable tr { padding: 8px 0; border-bottom: 1px solid #f4f2ec; }
+    .ftable td { border: none; padding: 2px 10px; }
+    .ftable td.n { font-weight: 600; color: #444; }
+  }
+
+  /* 关键信息 */
+  .infolist { display: grid; gap: 12px; }
+  .info-block { border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px; background: #fbfaf6; }
+  .info-block .ib-title { font-size: 13.5px; font-weight: 700; margin-bottom: 7px; color: #333; display: flex; align-items: center; gap: 7px; }
+  .info-block .ib-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--math); }
+  .info-block ul { margin: 0; padding-left: 18px; font-size: 13px; color: #555; }
+  .info-block li { margin-bottom: 4px; }
+  .info-block li:last-child { margin-bottom: 0; }
+  .info-block b { color: var(--ink); }
+
+  .opt-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  .opt-table td { padding: 6px 9px; border-bottom: 1px dashed #e8e4d9; vertical-align: top; }
+  .opt-table tr:last-child td { border-bottom: none; }
+  .opt-table td.k { width: 34px; font-weight: 800; color: var(--math); font-size: 14px; }
+
+  .warn { background: #fff7e0; border-left: 3px solid #f59e0b; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #7a5b00; margin-top: 10px; }
+
+  /* 回到顶部 */
+  .to-top {
+    position: fixed; right: 26px; bottom: 26px; width: 42px; height: 42px; border-radius: 50%;
+    background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-size: 16px; color: #666; text-decoration: none; z-index: 20;
+  }
+  .to-top:hover { background: #f6f5ef; }
+
+  /* ================= 移动端 / iPad 适配 ================= */
+  html { -webkit-text-size-adjust: 100%; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+
+    /* 星级在窄屏收紧一点，别顶到卡片边缘 */
+    .stars { gap: 9px; }
+    .stars .st i { font-size: 12px; letter-spacing: 1.2px; }
+    .stars .st em { font-size: 10px; }
+
+    /* 侧栏目录改为左侧抽屉，可开可关 */
+    .toc {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+      width: min(310px, 86vw); height: 100%;
+      transform: translateX(-103%); transition: transform .26s ease;
+      box-shadow: 8px 0 40px rgba(0,0,0,.16);
+      padding-top: calc(20px + env(safe-area-inset-top));
+    }
+    .toc.open { transform: none; }
+
+    .toc-mask {
+      display: block;
+      position: fixed; inset: 0; z-index: 99;
+      background: rgba(0,0,0,.34); opacity: 0; pointer-events: none;
+      transition: opacity .26s ease;
+    }
+    .toc-mask.show { opacity: 1; pointer-events: auto; }
+
+    .toc-toggle {
+      display: flex; position: fixed; z-index: 90;
+      left: 16px; bottom: calc(20px + env(safe-area-inset-bottom));
+      align-items: center; gap: 7px;
+      padding: 11px 18px; border-radius: 26px; border: 1px solid var(--line);
+      background: #fff; color: var(--ink); font-size: 13.5px; font-weight: 700;
+      font-family: inherit; box-shadow: 0 8px 26px rgba(0,0,0,.16); cursor: pointer;
+    }
+    .toc-toggle:active { transform: scale(.97); }
+
+    .to-top { right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); }
+
+    main { padding: 22px 15px calc(96px + env(safe-area-inset-bottom)); }
+    .hero h1 { font-size: 22px; }
+    .chapter { margin-bottom: 34px; }
+    .chapter-head h2 { font-size: 19px; }
+    .chapter, .sec { scroll-margin-top: 12px; }
+    .sec { padding: 16px 15px; border-radius: 12px; }
+    .sec-head h3 { font-size: 15.5px; }
+    .local-toc { padding: 15px 16px; border-radius: 12px; }
+    .kitem { padding: 10px 6px; gap: 10px; }
+    .kname { font-size: 15px; }
+    .kdesc { font-size: 12.5px; }
+    /* 长公式不撑破屏幕 */
+    .ftable td.f { word-break: break-word; overflow-wrap: anywhere; }
+    .info-block { padding: 12px 13px; }
+  }
+
+  @media (max-width: 420px) {
+    main { padding: 18px 12px calc(92px + env(safe-area-inset-bottom)); }
+    .hero h1 { font-size: 20px; }
+    .local-toc ol { columns: 1; }
+  }
+
+  /* 打印 */
+  @media print {
+    .toc, .to-top, .local-toc { display: none; }
+    .layout { display: block; }
+    main { padding: 0; max-width: none; }
+    .sec { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+    .kitem .box { border-color: #999; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-brand"><span class="dot"></span>199 管综知识清单</div>
+    <div class="toc-sub">数学 · 逻辑 · 写作 · 逐个掌握</div>
+    <div class="toc-progress">
+      <div class="pv-top"><span>总掌握度</span><b id="pvText">0%</b></div>
+      <div class="pv-bar"><i id="pvBar" style="width:0%"></i></div>
+    </div>
+    <nav id="tocNav"></nav>
+    <div class="toc-foot">点击目录跳转 · 勾选记录进度<br>进度保存在本机浏览器<br>
+      <a href="index.html" style="display:inline-block;margin-top:8px;color:var(--brand);text-decoration:none;font-weight:600">← 返回备考助手</a>
+    </div>
+  </aside>
+  <main id="content"></main>
+</div>
+<a href="#top" class="to-top" title="回到顶部">↑</a>
+<div class="toc-mask" id="tocMask" onclick="toggleToc(false)"></div>
+<button class="toc-toggle" id="tocToggle" onclick="toggleToc()">☰ 目录</button>
+
+<script>
+// ============================================================
+// 知识清单数据
+// item: { t: 名称, d: 说明 }
+// section type: list（知识点）/ formula（公式表）/ info（关键信息）
+// ============================================================
+const KB = [
+{
+  id: 'math', no: '01', name: '数学', score: '75 分 · 25 题', cls: 'math',
+  sections: [
+    {
+      id: 'math-arith', name: '算术', tag: '基础必拿分',
+      desc: '比例、百分数、绝对值是每年必考的基本功，计算速度决定整卷节奏。',
+      items: [
+        { t: '整数与整除', d: '质数合数、最大公约数与最小公倍数；整除判定：2/5 看末位，3/9 看数字和，4 看末两位，8 看末三位，11 看奇偶位差' },
+        { t: '分数与小数', d: '四则运算、循环小数化分数（0.abab… = ab/99）、分数比较大小（交叉相乘、化同分母）' },
+        { t: '比与比例', d: '正比反比、连比统一、比例性质（合比、分比、等比定理）；按比例分配' },
+        { t: '百分数与增长率', d: '增长率 =（现期−基期）/基期；连续增长用乘法叠加；区分"增长 5 个百分点"与"增长 5%"' },
+        { t: '数轴与绝对值', d: '绝对值的几何意义（到原点距离）；|x−a|+|x−b| 的最小值在区间 [a,b] 内取得' },
+        { t: '平均值', d: '算术平均、几何平均（√(ab)）、加权平均；平均数的"移多补少"思想' },
+        { t: '单位换算', d: '时间、长度、面积、体积、货币换算；工程问题中"工作效率"的单位统一' },
+        { t: '典型应用题', d: '浓度问题（溶质守恒）、工程问题（设总量为 1）、行程问题（相遇追及、流水行船）' }
+      ]
+    },
+    {
+      id: 'math-algebra', name: '代数', tag: '分值最高',
+      desc: '方程、不等式、函数、数列四大块，是条件充分性判断的主战场。',
+      items: [
+        { t: '整式运算', d: '多项式加减乘除；因式分解：提公因式、公式法、十字相乘、分组分解、拆项添项' },
+        { t: '分式', d: '约分通分、分式化简求值；解分式方程必须验根（防增根，分母不为 0）' },
+        { t: '根式', d: '二次根式化简、分母有理化、√(a²)=|a| 的符号处理' },
+        { t: '一元一次方程与不等式', d: '移项合并、系数化 1 时注意变号；不等式两边乘除负数要变向' },
+        { t: '一元二次方程', d: '求根公式、判别式 Δ=b²−4ac 判断根的情况、韦达定理 x₁+x₂=−b/a、x₁x₂=c/a' },
+        { t: '一元二次不等式', d: '结合抛物线图像写解集；"大于取两边、小于取中间"（a>0 时）' },
+        { t: '绝对值方程与不等式', d: '|x|=a、|x|<a、|x|>a 的分类讨论；含两个绝对值时用零点分段或几何意义' },
+        { t: '函数', d: '一次函数斜率与截距；二次函数顶点 (−b/2a, (4ac−b²)/4a)、对称轴、最值；指数与对数函数的单调性' },
+        { t: '数列', d: '等差数列通项与求和、等比数列通项与求和、递推数列求通项（累加、累乘、构造）' },
+        { t: '均值不等式', d: 'a+b ≥ 2√(ab)（a,b>0），"一正二定三相等"；求最值时验证等号能否取到' }
+      ]
+    },
+    {
+      id: 'math-geometry', name: '几何', tag: '图形题',
+      desc: '平面、立体、解析三块，重在公式熟练与辅助线思路。',
+      items: [
+        { t: '三角形', d: '内角和 180°、外角定理；全等（SSS/SAS/ASA/AAS/HL）、相似（对应边成比例、面积比 = 相似比²）' },
+        { t: '四边形', d: '平行四边形、矩形、菱形、梯形、正方形的性质与面积；梯形中位线 =（上底+下底）/2' },
+        { t: '圆', d: '垂径定理、圆周角 = 圆心角的一半、切线垂直于半径、弦切角；扇形弧长与面积' },
+        { t: '立体几何', d: '长方体、圆柱、圆锥、球的体积与表面积；截面问题、展开图、内接外接' },
+        { t: '解析几何—直线', d: '斜率、点斜式、一般式；两直线平行 k₁=k₂、垂直 k₁k₂=−1；点到直线距离公式' },
+        { t: '解析几何—圆', d: '标准方程 (x−a)²+(y−b)²=r²；直线与圆的位置关系（比较圆心到直线距离与 r）' },
+        { t: '几何最值', d: '两点之间线段最短、点到直线垂线段最短；动点问题优先考虑对称与展开' }
+      ]
+    },
+    {
+      id: 'math-data', name: '数据分析', tag: '排列组合+概率',
+      desc: '计数与概率是易错重灾区，务必分清"排列"与"组合"、"独立"与"互斥"。',
+      items: [
+        { t: '计数原理', d: '加法原理（分类，类类独立）、乘法原理（分步，步步相依）；先分类后分步' },
+        { t: '排列', d: 'A(n,m)=n!/(n−m)!；相邻问题用捆绑法，不相邻问题用插空法' },
+        { t: '组合', d: 'C(n,m)=n!/[m!(n−m)!]；平均分组要除以组数的阶乘消序' },
+        { t: '概率—古典概型', d: 'P = 有利结果数 / 总结果数；正难则反，用对立事件 1−P' },
+        { t: '概率—独立与条件', d: '独立事件 P(AB)=P(A)P(B)；条件概率 P(B|A)=P(AB)/P(A)；互斥事件相加' },
+        { t: '数据描述', d: '平均数、中位数、众数；方差 s²=Σ(xᵢ−x̄)²/n、标准差 s；极差与数据稳定性' },
+        { t: '图表读取', d: '条形图、折线图、饼图的读数与比较；注意百分比基数不同不能直接比较' }
+      ]
+    },
+    {
+      id: 'math-formula', name: '公式整理', tag: '速查', type: 'formula',
+      desc: '按模块归类的核心公式，考前反复过一遍，考场上直接调用。',
+      groups: [
+        { title: '幂与乘法公式', rows: [
+          { n: '同底数幂', f: 'aᵐ · aⁿ = aᵐ⁺ⁿ', r: '幂的乘方 (aᵐ)ⁿ = aᵐⁿ' },
+          { n: '积的乘方', f: '(ab)ⁿ = aⁿbⁿ', r: '负指数 a⁻ⁿ = 1/aⁿ' },
+          { n: '平方差', f: 'a² − b² = (a+b)(a−b)', r: '完全平方 (a±b)² = a²±2ab+b²' },
+          { n: '立方和差', f: 'a³ ± b³ = (a±b)(a² ∓ ab + b²)', r: '完全立方 (a±b)³ = a³±3a²b+3ab²±b³' }
+        ]},
+        { title: '方程与不等式', rows: [
+          { n: '求根公式', f: 'x = [−b ± √(b²−4ac)] / 2a', r: 'Δ=b²−4ac：>0 两实根，=0 重根，<0 无实根' },
+          { n: '韦达定理', f: 'x₁+x₂ = −b/a，x₁x₂ = c/a', r: '常用于不解方程求对称式' },
+          { n: '均值不等式', f: 'a+b ≥ 2√(ab)  (a,b>0)', r: '当且仅当 a=b 取等号' },
+          { n: '绝对值不等式', f: '|a|−|b| ≤ |a±b| ≤ |a|+|b|', r: '三角不等式，判断范围常用' }
+        ]},
+        { title: '数列', rows: [
+          { n: '等差数列通项', f: 'aₙ = a₁ + (n−1)d', r: 'd 为公差' },
+          { n: '等差数列求和', f: 'Sₙ = n(a₁+aₙ)/2 = na₁ + n(n−1)d/2', r: '倒序相加法' },
+          { n: '等比数列通项', f: 'aₙ = a₁ · qⁿ⁻¹', r: 'q 为公比' },
+          { n: '等比数列求和', f: 'Sₙ = a₁(1−qⁿ)/(1−q)  (q≠1)', r: 'q=1 时 Sₙ=na₁' },
+          { n: '常用求和', f: '1+2+…+n = n(n+1)/2', r: '1²+2²+…+n² = n(n+1)(2n+1)/6' }
+        ]},
+        { title: '排列组合与二项式', rows: [
+          { n: '排列数', f: 'A(n,m) = n!/(n−m)!', r: '有序选取' },
+          { n: '组合数', f: 'C(n,m) = n!/[m!(n−m)!]', r: '无序选取，C(n,m)=C(n,n−m)' },
+          { n: '二项式定理', f: '(a+b)ⁿ = Σ C(n,k)·aⁿ⁻ᵏ·bᵏ', r: '通项 Tₖ₊₁=C(n,k)aⁿ⁻ᵏbᵏ' },
+          { n: '平均分组', f: 'C(6,2)C(4,2)C(2,2) / 3!', r: '平均分组必除以组数阶乘消序' }
+        ]},
+        { title: '概率', rows: [
+          { n: '古典概型', f: 'P(A) = m/n', r: 'm 有利结果，n 总结果' },
+          { n: '加法公式', f: 'P(A∪B) = P(A)+P(B)−P(A∩B)', r: '互斥时 P(A∩B)=0' },
+          { n: '独立事件', f: 'P(AB) = P(A)·P(B)', r: '同时发生' },
+          { n: '条件概率', f: 'P(B|A) = P(AB)/P(A)', r: 'A 发生的条件下 B 发生' },
+          { n: '对立事件', f: 'P(Ā) = 1 − P(A)', r: '正难则反常用' }
+        ]},
+        { title: '平面几何', rows: [
+          { n: '三角形面积', f: 'S = ½ah = ½ab·sinC', r: '海伦公式 S=√[p(p−a)(p−b)(p−c)]' },
+          { n: '勾股定理', f: 'a² + b² = c²', r: '直角三角形，c 为斜边' },
+          { n: '圆的周长面积', f: 'C = 2πr，S = πr²', r: '直径 d=2r' },
+          { n: '扇形', f: '弧长 l = rθ，S = ½lr = ½r²θ', r: 'θ 为弧度制圆心角' },
+          { n: '多边形内角和', f: '(n−2)×180°', r: '外角和恒为 360°' }
+        ]},
+        { title: '立体几何', rows: [
+          { n: '长方体', f: 'V = abc，S = 2(ab+bc+ca)', r: '正方体 V=a³' },
+          { n: '圆柱', f: 'V = πr²h，侧面积 = 2πrh', r: '全面积 = 2πr²+2πrh' },
+          { n: '圆锥', f: 'V = ⅓πr²h，侧面积 = πrl', r: 'l 为母线长，l=√(r²+h²)' },
+          { n: '球', f: 'V = 4/3·πr³，S = 4πr²', r: '截面圆半径 √(r²−d²)' }
+        ]},
+        { title: '解析几何', rows: [
+          { n: '两点距离', f: 'd = √[(x₂−x₁)²+(y₂−y₁)²]', r: '中点坐标 ((x₁+x₂)/2,(y₁+y₂)/2)' },
+          { n: '斜率', f: 'k = (y₂−y₁)/(x₂−x₁)', r: '垂直 k₁k₂=−1，平行 k₁=k₂' },
+          { n: '点到直线距离', f: 'd = |Ax₀+By₀+C| / √(A²+B²)', r: '直线 Ax+By+C=0' },
+          { n: '圆的方程', f: '(x−a)² + (y−b)² = r²', r: '一般式 x²+y²+Dx+Ey+F=0' }
+        ]},
+        { title: '统计', rows: [
+          { n: '平均数', f: 'x̄ = (x₁+x₂+…+xₙ)/n', r: '加权平均按权重相乘再除总权重' },
+          { n: '方差', f: 's² = Σ(xᵢ−x̄)² / n', r: '标准差 s=√(s²)' },
+          { n: '方差简化式', f: 's² = (Σxᵢ²)/n − x̄²', r: '计算更快的等价形式' }
+        ]}
+      ]
+    },
+    {
+      id: 'math-info', name: '关键信息', tag: '应试必读', type: 'info',
+      desc: '分值结构、选项规则、时间分配与高频陷阱，比多刷十道题更能提分。',
+      blocks: [
+        { title: '试卷结构与分值', items: [
+          '数学共 <b>25 题、75 分</b>，每题 3 分，是管综第一大块。',
+          '问题求解 <b>15 题（45 分）</b>：五个选项选一个，与常规选择题一致。',
+          '条件充分性判断 <b>10 题（30 分）</b>：给出条件(1)(2)，判断能否推出结论，选项固定为 A–E。'
+        ]},
+        { title: '条件充分性判断 A–E 含义（务必背熟）', optTable: [
+          ['A', '条件(1)充分，但条件(2)不充分'],
+          ['B', '条件(2)充分，但条件(1)不充分'],
+          ['C', '条件(1)和(2)单独都不充分，但联合起来充分'],
+          ['D', '条件(1)充分，条件(2)也充分'],
+          ['E', '条件(1)和(2)单独都不充分，联合起来也不充分']
+        ]},
+        { title: '做题顺序建议', items: [
+          '先做问题求解的简单题，再做条件充分性判断，最后回头啃计算量大的题。',
+          '条件充分性判断<b>不需要求出具体值</b>，只需判断"能否唯一确定"，能省大量时间。',
+          '验证顺序：(1) 单独 → (2) 单独 → 两者联合。注意"联合"指同时使用，不是"或"。',
+          '若某条件明显无解（如要求 x>0 但条件给出 x<0），可直接排除该条件。'
+        ]},
+        { title: '时间分配（总 180 分钟）', items: [
+          '数学 <b>60–70 分钟</b>、逻辑 <b>50–55 分钟</b>、写作 <b>60 分钟</b>，留 5 分钟涂卡检查。',
+          '单题超过 2 分钟没有思路，标记后跳过，切忌恋战。',
+          '写作必须留足 60 分钟：论证有效性分析 25 分钟，论说文 35 分钟。'
+        ]},
+        { title: '高频陷阱清单', items: [
+          '<b>单位不统一</b>：题干给分钟、选项是小时；面积与长度混用。',
+          '<b>百分比与百分点</b>：从 20% 涨到 25% 是涨了 5 个百分点，涨幅是 25%。',
+          '<b>正负号与零</b>：不等式两边乘除负数要变号；分类讨论别漏 x=0。',
+          '<b>隐含条件</b>：分母不为 0、根号内非负、三角形两边之和大于第三边。',
+          '<b>特殊值陷阱</b>：条件充分性判断优先代入 0、1、−1、分数、负数检验。',
+          '<b>几何图形不唯一</b>：未说明位置关系时，要考虑多种画法（如点在直线两侧）。'
+        ]},
+        { title: '蒙猜策略（最后 5 分钟）', items: [
+          '条件充分性判断中，<b>D 和 C 出现频率较高</b>，完全无思路时可优先考虑。',
+          '问题求解优先排除明显不合理量级（如人数为小数、概率大于 1）。',
+          '连续多题同一选项时，警惕后面出现不同答案。'
+        ]}
+      ]
+    }
+  ]
+},
+{
+  id: 'logic', no: '02', name: '逻辑', score: '60 分 · 30 题', cls: 'logic',
+  sections: [
+    {
+      id: 'logic-formal', name: '形式逻辑', tag: '规则题',
+      desc: '靠规则不靠语感，把命题翻译成符号，按规则推。',
+      items: [
+        { t: '概念与概念间关系', d: '全同、真包含、真包含于、交叉、全异（矛盾/反对）；用欧拉图判断' },
+        { t: '直言命题', d: '全称肯定（所有 S 是 P）、全称否定、特称肯定（有的 S 是 P）、特称否定' },
+        { t: '对当关系', d: '矛盾关系（一真一假）、反对关系（不能同真）、下反对关系（不能同假）、从属关系' },
+        { t: '换位与换质推理', d: '全称否定可简单换位；特称肯定可简单换位；全称肯定只能限量换位' },
+        { t: '三段论', d: '中项至少周延一次、前提中不周延的项结论中不得周延、两个否定前提推不出结论' },
+        { t: '联言与选言命题', d: '"p 且 q" 全真才真；"p 或 q"（相容）一真即真；"要么 p 要么 q"（不相容）恰有一真' },
+        { t: '假言命题', d: '充分条件"如果 p 那么 q"（p→q）；必要条件"只有 p 才 q"（q→p）；充要条件（p↔q）' },
+        { t: '假言推理规则', d: '肯定前件→肯定后件；否定后件→否定前件；<b>否定前件、肯定后件都不能推出结论</b>' },
+        { t: '德摩根定律', d: '¬(p 且 q) = ¬p 或 ¬q；¬(p 或 q) = ¬p 且 ¬q；逆否命题与原命题等价' },
+        { t: '模态命题', d: '"必然 p" 的矛盾是 "可能非 p"；"可能 p" 的矛盾是 "必然非 p"' }
+      ]
+    },
+    {
+      id: 'logic-argue', name: '论证逻辑', tag: '分值主力',
+      desc: '占逻辑一半以上题量，核心是看清论点与论据之间的"缝"。',
+      items: [
+        { t: '论证结构', d: '找出论点（结论）、论据（前提）、隐含假设；论据到论点之间往往缺一环' },
+        { t: '削弱型', d: '否定论点、切断论据与论点的联系、举反例、指出他因、质疑论据可靠性' },
+        { t: '加强型', d: '补充新论据支持、建立论据与论点的联系、排除他因、举正面例证' },
+        { t: '假设型', d: '寻找论证成立的必要前提；用"加非验证"——否定该选项后论证是否崩塌' },
+        { t: '解释型', d: '解释表面矛盾的现象，选项需同时兼顾矛盾双方，不能只解释一边' },
+        { t: '评价型', d: '指出论证的逻辑问题、评价推理是否成立；常问"以下哪项最为准确地指出了上述问题"' },
+        { t: '推论型', d: '严格依据题干推出，不作过度引申；"最能推出"优先选必然成立的' },
+        { t: '常见谬误', d: '以偏概全、不当类比、强加因果、因果倒置、循环论证、诉诸权威、滑坡论证、偷换概念' }
+      ]
+    },
+    {
+      id: 'logic-reason', name: '综合推理', tag: '耗时题',
+      desc: '信息量大、耗时，考的是整理信息的速度，宁可先跳过也不要卡住。',
+      items: [
+        { t: '元素对应', d: '人物—地点—职业—时间多维度对应；用表格或连线整理' },
+        { t: '排序问题', d: '位置先后、名次高低；把确定信息先固定，再用排除法填表' },
+        { t: '分组问题', d: '若干元素分入若干组，注意"每组至少一个""不能同组"等约束' },
+        { t: '真假话问题', d: '找出矛盾命题（必有一真一假），由此确定其余命题真假' },
+        { t: '解题方法', d: '列表法、假设法（假设后推出矛盾即否定）、排除法（从选项代入验证）' },
+        { t: '提速技巧', d: '先读问题再读题干；条件多的题优先整理确定信息；实在无解先标记跳过' }
+      ]
+    },
+    {
+      id: 'logic-info', name: '关键信息', tag: '应试必读', type: 'info',
+      desc: '逻辑不考专业知识，考的是规则熟练度与阅读精度。',
+      blocks: [
+        { title: '题型与分值', items: [
+          '逻辑共 <b>30 题、60 分</b>，每题 2 分，全部为五选一。',
+          '形式逻辑约 8–10 题、论证逻辑约 12–16 题、综合推理约 6–8 题。',
+          '目标：<b>50 分钟内完成</b>，平均每题 100 秒。'
+        ]},
+        { title: '必背推理规则', items: [
+          '充分条件：<b>肯前必肯后，否后必否前</b>；否前、肯后都不确定。',
+          '必要条件：<b>否前必否后，肯后必肯前</b>（与充分条件方向相反）。',
+          '逆否等价：p→q 等价于 ¬q→¬p。',
+          '德摩根：¬(p∧q)=¬p∨¬q，¬(p∨q)=¬p∧¬q。'
+        ]},
+        { title: '常见陷阱', items: [
+          '<b>偷换概念</b>：题干说"大学生"，选项变成"青年"。',
+          '<b>范围扩大</b>：题干"部分"，选项"所有"。',
+          '<b>因果倒置</b>：把结果当原因。',
+          '<b>无关选项</b>：话题偏离，即使表述正确也不选。',
+          '<b>过度引申</b>：推论题中最常见，选项超出题干信息范围。'
+        ]},
+        { title: '答题策略', items: [
+          '论证逻辑先找结论句（"因此""可见""所以"之后），再看论据。',
+          '削弱/加强题优先选"直接针对论证缺口"的选项，而非泛泛而谈。',
+          '综合推理不要试图一次推完，边读边填表，能用排除法就排除。',
+          '两个选项都像时，选<b>更直接、更贴近题干</b>的那个。'
+        ]}
+      ]
+    }
+  ]
+},
+{
+  id: 'write', no: '03', name: '写作', score: '65 分 · 2 篇', cls: 'write',
+  sections: [
+    {
+      id: 'write-ae', name: '论证有效性分析', tag: '30 分 · 600 字',
+      desc: '不是写议论文，是"挑错"——找出原文论证的漏洞并说明为什么站不住。',
+      items: [
+        { t: '任务本质', d: '分析给定材料论证中存在的缺陷与漏洞，选择若干要点写 600 字左右的分析，<b>不表达自己的观点</b>' },
+        { t: '标准结构', d: '标题（可省）+ 首段总述（材料存在以下问题）+ 4–5 个主体段（每段一个漏洞）+ 尾段总结' },
+        { t: '主体段模板', d: '"材料由……推出……，这一推理难以成立。因为……。因此，该论证有待商榷。"（引—析—结）' },
+        { t: '漏洞类型一：概念问题', d: '偷换概念、概念混淆、概念界定不清——同一词前后含义不同' },
+        { t: '漏洞类型二：以偏概全', d: '样本不足、局部推整体、个例推普遍、区域推全国' },
+        { t: '漏洞类型三：不当类比', d: '两类事物本质属性不同却强行类比（人与鱼、企业与乐队）' },
+        { t: '漏洞类型四：因果问题', d: '强加因果、因果倒置、忽略他因、把相关当因果' },
+        { t: '漏洞类型五：条件误用', d: '把充分条件当必要条件（或反之）、"只要…就…"过度绝对' },
+        { t: '漏洞类型六：自相矛盾', d: '前文否定后文肯定、既说 A 又说非 A' },
+        { t: '漏洞类型七：论据不足', d: '主观断言、缺乏数据支撑、诉诸权威、以预测当事实' },
+        { t: '得分要点', d: '找准 4 个以上漏洞并<b>说清"为什么推不出"</b>；只罗列不分析得分低；语言要客观、不用"我认为"' },
+        { t: '常见失分', d: '写成议论文、大段复述原文、漏洞找错（把正确的推理当漏洞）、字数不足 500' }
+      ]
+    },
+    {
+      id: 'write-essay', name: '论说文', tag: '35 分 · 700 字',
+      desc: '给材料，提炼观点，写成一篇有论点、有论据、有结构的议论文。',
+      items: [
+        { t: '审题立意', d: '抓材料关键词与情感倾向，明确"赞成什么/反对什么"；立意要<b>准确、鲜明、集中</b>，不跑题是第一要务' },
+        { t: '立意方向', d: '常见两类：正向倡导（应该怎样）与辩证分析（既要…又要…）；材料有争议时优先辩证' },
+        { t: '标准结构', d: '标题 + 开头（引材料+亮观点）+ 3 个分论点段 + 结尾（总结升华）' },
+        { t: '分论点写法', d: '段首句亮观点 → 阐释道理 → 举例佐证 → 分析回扣论点（"观点句+阐释+例证+小结"四步）' },
+        { t: '论据素材方向', d: '企业管理（华为、稻盛和夫）、科技创新（AI、航天）、个人修养（诚信、坚持）、社会现象（内卷、短视频）' },
+        { t: '标题写法', d: '观点式（"以创新破局"）、对偶式（"守正笃实，久久为功"）、设问式；避免无标题或过于宽泛' },
+        { t: '开头写法', d: '概述材料（1–2 句）→ 提出问题 → 亮明观点；控制在 100 字内' },
+        { t: '结尾写法', d: '回扣论点 + 升华（联系时代、社会、青年责任）；避免空喊口号' },
+        { t: '语言要求', d: '书面语、避免口语化；适当使用排比、引用、对比增强气势；不写错别字' },
+        { t: '得分要点', d: '立意切题（最重要）、结构完整、论证充分有例证、字数 700 左右、卷面整洁' },
+        { t: '常见失分', d: '偏题/跑题、只有观点没有论证、通篇举例不分析、字数不足 600、结构残缺' }
+      ]
+    },
+    {
+      id: 'write-info', name: '关键信息', tag: '应试必读', type: 'info',
+      desc: '两篇作文共 65 分，是管综最容易拉开差距、也最容易翻车的部分。',
+      blocks: [
+        { title: '分值与时长', items: [
+          '论证有效性分析 <b>30 分</b>，约 600 字，建议 <b>25 分钟</b>。',
+          '论说文 <b>35 分</b>，约 700 字，建议 <b>35 分钟</b>。',
+          '两篇合计 65 分，占总分近三分之一，<b>绝不能留到最后草草了事</b>。'
+        ]},
+        { title: '阅卷关注点', items: [
+          '论证有效性分析：<b>找漏洞的数量与质量</b>、分析是否说清道理、结构是否清晰。',
+          '论说文：<b>立意是否切题</b>（一票否决）、论证是否充分、结构是否完整、语言是否通顺。',
+          '卷面：字迹工整、分段清晰、无明显涂改，实际影响 2–3 分。'
+        ]},
+        { title: '考场时间安排', items: [
+          '建议先写作文再做逻辑，避免最后时间不够导致作文写不完（作文写不完损失极大）。',
+          '若时间紧张，论证有效性分析<b>优先保证 4 个漏洞写完整</b>，宁可少写一个也不要每个都写一半。',
+          '论说文至少留 30 分钟，其中 5 分钟列提纲。'
+        ]},
+        { title: '通用避坑', items: [
+          '两篇作文都<b>不要写"我认为""我觉得"</b>式的主观表达（论证有效性分析尤其忌讳）。',
+          '不要大段抄材料原文，会被判为凑字数。',
+          '标题不要忘写，论说文无标题直接扣分。',
+          '字数宁多勿少：不足规定字数会按比例扣分。'
+        ]}
+      ]
+    }
+  ]
+}
+];
+
+// ============================================================
+// 星级标注：每个知识点两个维度，各 1–5 星
+//   难度（d）：1 几乎不考 / 2 了解即可 / 3 常规题能用 / 4 常考难点 / 5 最耗时间最易错
+//   重要度（i）：1 冷门 / 2 偶尔出现 / 3 基础必备 / 4 高频 / 5 几乎必考、决定分数
+// 键为 "章节id::条目序号"，缺省时按 3/3 处理。
+// ============================================================
+const RATE = {
+  // ---- 数学 · 算术 ----
+  'math-arith::0': [2, 3], 'math-arith::1': [2, 3], 'math-arith::2': [2, 4],
+  'math-arith::3': [2, 5], 'math-arith::4': [3, 4], 'math-arith::5': [2, 4],
+  'math-arith::6': [1, 2], 'math-arith::7': [4, 5],
+  // ---- 数学 · 代数 ----
+  'math-algebra::0': [2, 3], 'math-algebra::1': [3, 3], 'math-algebra::2': [3, 2],
+  'math-algebra::3': [1, 2], 'math-algebra::4': [3, 5], 'math-algebra::5': [3, 5],
+  'math-algebra::6': [4, 4], 'math-algebra::7': [4, 5], 'math-algebra::8': [5, 5],
+  'math-algebra::9': [4, 5],
+  // ---- 数学 · 几何 ----
+  'math-geometry::0': [3, 4], 'math-geometry::1': [2, 3], 'math-geometry::2': [4, 4],
+  'math-geometry::3': [4, 4], 'math-geometry::4': [3, 4], 'math-geometry::5': [4, 4],
+  'math-geometry::6': [5, 4],
+  // ---- 数学 · 数据分析 ----
+  'math-data::0': [2, 3], 'math-data::1': [3, 4], 'math-data::2': [3, 5],
+  'math-data::3': [3, 5], 'math-data::4': [4, 4], 'math-data::5': [2, 4],
+  'math-data::6': [2, 3],
+  // ---- 逻辑 · 形式逻辑 ----
+  'logic-formal::0': [3, 3], 'logic-formal::1': [2, 3], 'logic-formal::2': [4, 4],
+  'logic-formal::3': [3, 2], 'logic-formal::4': [4, 3], 'logic-formal::5': [3, 5],
+  'logic-formal::6': [4, 5], 'logic-formal::7': [4, 5], 'logic-formal::8': [2, 4],
+  'logic-formal::9': [3, 2],
+  // ---- 逻辑 · 论证逻辑 ----
+  'logic-argue::0': [2, 5], 'logic-argue::1': [4, 5], 'logic-argue::2': [3, 5],
+  'logic-argue::3': [4, 4], 'logic-argue::4': [2, 3], 'logic-argue::5': [3, 4],
+  'logic-argue::6': [3, 4], 'logic-argue::7': [3, 5],
+  // ---- 逻辑 · 综合推理 ----
+  'logic-reason::0': [4, 4], 'logic-reason::1': [3, 4], 'logic-reason::2': [4, 4],
+  'logic-reason::3': [4, 3], 'logic-reason::4': [3, 5], 'logic-reason::5': [2, 4],
+  // ---- 写作 · 论证有效性分析 ----
+  'write-ae::0': [1, 5], 'write-ae::1': [2, 5], 'write-ae::2': [2, 5],
+  'write-ae::3': [3, 4], 'write-ae::4': [2, 4], 'write-ae::5': [2, 4],
+  'write-ae::6': [3, 5], 'write-ae::7': [3, 4], 'write-ae::8': [2, 3],
+  'write-ae::9': [2, 3], 'write-ae::10': [3, 5], 'write-ae::11': [2, 5],
+  // ---- 写作 · 论说文 ----
+  'write-essay::0': [5, 5], 'write-essay::1': [4, 5], 'write-essay::2': [2, 5],
+  'write-essay::3': [3, 5], 'write-essay::4': [3, 4], 'write-essay::5': [2, 4],
+  'write-essay::6': [2, 4], 'write-essay::7': [2, 3], 'write-essay::8': [3, 3],
+  'write-essay::9': [3, 5], 'write-essay::10': [2, 5]
+};
+
+function rateOf(secId, i) {
+  const r = RATE[secId + '::' + i] || [3, 3];
+  return { d: r[0], i: r[1] };
+}
+
+// 5 颗星：实心 ★ / 空心 ☆
+function starsHtml(secId, idx) {
+  const { d, i } = rateOf(secId, idx);
+  const filled = n => `<b>${'★'.repeat(n)}</b>${'☆'.repeat(5 - n)}`;
+  return `<span class="stars">
+    <span class="st st-d" title="难度 ${d}/5：越高越费时间、越容易算错"><em>难</em><i>${filled(d)}</i></span>
+    <span class="st st-i" title="重要度 ${i}/5：越高越常考、越影响分数"><em>要</em><i>${filled(i)}</i></span>
+  </span>`;
+}
+
+
+// ============================================================
+// 渲染
+// ============================================================
+const STORE_KEY = 'opc199_kb_done';
+let done = {};
+try { done = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { done = {}; }
+function saveDone() { try { localStorage.setItem(STORE_KEY, JSON.stringify(done)); } catch (e) {} }
+
+// 统计某 section 的完成数
+function secStat(sec) {
+  if (sec.type === 'formula' || sec.type === 'info') return { done: 0, total: 0 };
+  const total = sec.items.length;
+  const d = sec.items.filter((it, i) => done[sec.id + '::' + i]).length;
+  return { done: d, total };
+}
+function chapterStat(ch) {
+  let d = 0, t = 0;
+  ch.sections.forEach(s => { const st = secStat(s); d += st.done; t += st.total; });
+  return { done: d, total: t };
+}
+
+// ================= 移动端目录抽屉 =================
+function toggleToc(force) {
+  const toc = document.querySelector('.toc');
+  const mask = document.getElementById('tocMask');
+  if (!toc) return;
+  const open = typeof force === 'boolean' ? force : !toc.classList.contains('open');
+  toc.classList.toggle('open', open);
+  if (mask) mask.classList.toggle('show', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+// 点中目录里的锚点后自动收起（仅窄屏需要）
+document.addEventListener('click', function (e) {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (a && window.matchMedia('(max-width: 900px)').matches) toggleToc(false);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') toggleToc(false);
+});
+
+// 构建侧栏
+function buildToc() {
+  const nav = document.getElementById('tocNav');
+  let html = '';
+  KB.forEach(ch => {
+    const cs = chapterStat(ch);
+    html += `<div class="toc-group">
+      <a class="toc-l1" href="#${ch.id}" data-target="${ch.id}">${ch.name}
+        <span class="badge">${cs.total ? cs.done + '/' + cs.total : ch.score.split(' ·')[0]}</span>
+      </a>`;
+    ch.sections.forEach((s, i) => {
+      const st = secStat(s);
+      html += `<a class="toc-l2" href="#${s.id}" data-target="${s.id}">
+        <span>${s.name}</span>
+        ${st.total ? `<span class="mini">${st.done}/${st.total}</span>` : ''}
+      </a>`;
+    });
+    html += `</div>`;
+  });
+  nav.innerHTML = html;
+}
+
+// 章内目录
+function localToc(ch) {
+  return `<div class="local-toc">
+    <div class="lt-title">本章目录</div>
+    <ol>
+      ${ch.sections.map((s, i) => {
+        const st = secStat(s);
+        return `<li><a href="#${s.id}"><span class="li-no">${ch.no}.${i + 1}</span><span>${s.name}</span>
+          <span class="li-pct">${st.total ? st.done + '/' + st.total : ''}</span></a></li>`;
+      }).join('')}
+    </ol>
+  </div>`;
+}
+
+// 知识点清单
+function renderList(sec) {
+  return `<ul class="klist">${sec.items.map((it, i) => {
+    const key = sec.id + '::' + i;
+    const isDone = !!done[key];
+    return `<li class="kitem ${isDone ? 'done' : ''}" data-key="${key}" onclick="toggleItem(this)">
+      <span class="box">${isDone ? '✓' : ''}</span>
+      <span class="kbody">
+        <span class="krow"><span class="kname">${it.t}</span>${starsHtml(sec.id, i)}</span>
+        <span class="kdesc">${it.d}</span>
+      </span>
+    </li>`;
+  }).join('')}</ul>`;
+}
+
+// 公式表
+function renderFormula(sec) {
+  return sec.groups.map(g => `
+    <div class="fgroup">
+      <div class="fg-title">${g.title}</div>
+      <table class="ftable">
+        <thead><tr><th>名称</th><th>公式</th><th>备注</th></tr></thead>
+        <tbody>
+          ${g.rows.map(r => `<tr><td class="n">${r.n}</td><td class="f">${r.f}</td><td class="r">${r.r}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`).join('');
+}
+
+// 关键信息
+function renderInfo(sec) {
+  return `<div class="infolist">${sec.blocks.map(b => `
+    <div class="info-block">
+      <div class="ib-title"><span class="dot"></span>${b.title}</div>
+      ${b.optTable ? `<table class="opt-table">${b.optTable.map(r => `<tr><td class="k">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>` : ''}
+      ${b.items ? `<ul>${b.items.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+    </div>`).join('')}</div>
+    ${sec.id === 'math-info' ? `<div class="warn">⚠️ 以上为应试经验总结，题型分布以当年考试大纲与实际试卷为准。</div>` : ''}`;
+}
+
+// 构建正文
+function buildContent() {
+  const el = document.getElementById('content');
+  let html = `<div class="hero" id="top">
+    <h1>199 管综知识清单</h1>
+    <p>数学 · 逻辑 · 写作三大板块知识点总览，勾选即记录掌握进度。数学含完整公式速查与应试关键信息。</p>
+    <div class="meta">
+      <span class="chip"><b>数学</b> 75 分 / 25 题</span>
+      <span class="chip"><b>逻辑</b> 60 分 / 30 题</span>
+      <span class="chip"><b>写作</b> 65 分 / 2 篇</span>
+      <span class="chip">总分 <b>200</b> 分 / 180 分钟</span>
+    </div>
+    <div class="legend">
+      <span class="lg d"><i>★★★☆☆</i> 难度 · 越难越费时间</span>
+      <span class="lg i"><i>★★★★★</i> 重要度 · 越高越常考</span>
+      <span>每项 5 星制，鼠标悬停可看具体星级</span>
+    </div>
+  </div>`;
+
+  KB.forEach(ch => {
+    html += `<section class="chapter ${ch.cls}" id="${ch.id}">
+      <div class="chapter-head">
+        <span class="no">${ch.no}</span>
+        <h2>${ch.name}</h2>
+        <span class="sc">${ch.score}</span>
+      </div>
+      ${localToc(ch)}`;
+    ch.sections.forEach(s => {
+      const st = secStat(s);
+      html += `<div class="sec" id="${s.id}">
+        <div class="sec-head">
+          <h3>${s.name}</h3>
+          <span class="tag">${s.tag}</span>
+          ${st.total ? `<span class="sec-count" data-count-sec="${s.id}">${st.done}/${st.total} 已掌握</span>` : ''}
+        </div>
+        <div class="sec-desc">${s.desc}</div>
+        ${s.type === 'formula' ? renderFormula(s) : s.type === 'info' ? renderInfo(s) : renderList(s)}
+      </div>`;
+    });
+    html += `</section>`;
+  });
+  el.innerHTML = html;
+}
+
+// 勾选
+function toggleItem(li) {
+  const key = li.dataset.key;
+  done[key] = !done[key];
+  if (!done[key]) delete done[key];
+  li.classList.toggle('done', !!done[key]);
+  li.querySelector('.box').textContent = done[key] ? '✓' : '';
+  saveDone();
+  refreshStats();
+}
+
+// 刷新统计（不重建 DOM，避免闪烁）
+function refreshStats() {
+  let allD = 0, allT = 0;
+  KB.forEach(ch => {
+    const cs = chapterStat(ch);
+    allD += cs.done; allT += cs.total;
+    // 侧栏科目徽标
+    const l1 = document.querySelector(`.toc-l1[data-target="${ch.id}"] .badge`);
+    if (l1) l1.textContent = cs.total ? cs.done + '/' + cs.total : ch.score.split(' ·')[0];
+    ch.sections.forEach(s => {
+      const st = secStat(s);
+      const l2 = document.querySelector(`.toc-l2[data-target="${s.id}"] .mini`);
+      if (l2) l2.textContent = st.done + '/' + st.total;
+      const sc = document.querySelector(`[data-count-sec="${s.id}"]`);
+      if (sc) sc.textContent = st.done + '/' + st.total + ' 已掌握';
+      // 章内目录
+      const lt = document.querySelector(`.local-toc a[href="#${s.id}"] .li-pct`);
+      if (lt) lt.textContent = st.done + '/' + st.total;
+    });
+  });
+  const pct = allT ? Math.round(allD / allT * 100) : 0;
+  document.getElementById('pvText').textContent = pct + '%';
+  document.getElementById('pvBar').style.width = pct + '%';
+}
+
+// 滚动高亮
+function setupScrollSpy() {
+  const links = [...document.querySelectorAll('.toc [data-target]')];
+  const map = {};
+  links.forEach(a => { map[a.dataset.target] = a; });
+  const targets = [...document.querySelectorAll('.chapter, .sec')].filter(e => map[e.id]);
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        links.forEach(a => a.classList.remove('active'));
+        const a = map[en.target.id];
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-10% 0px -75% 0px', threshold: 0 });
+  targets.forEach(t => io.observe(t));
+}
+
+// 启动
+buildToc();
+buildContent();
+refreshStats();
+setupScrollSpy();
+</script>
+<script src="pet.js"></script>
+</body>
+</html>

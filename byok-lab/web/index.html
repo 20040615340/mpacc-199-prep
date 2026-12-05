@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYOK 学习沙盒 · 自带密钥接入大模型</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="mark"></span>BYOK 学习沙盒</div>
+  <div class="top-tip">本地服务运行 · 密钥只留在本机</div>
+</header>
+
+<div class="wrap">
+
+  <!-- 标题 -->
+  <section class="hero">
+    <div class="crumb"><span class="tag">MODULE 01</span> / BRING YOUR OWN KEY</div>
+    <h1>用自己的 Key，接入任意大模型</h1>
+    <p class="lede">
+      BYOK 的意思是：应用不自带密钥，由使用者填入<b>自己的接口地址</b>和 <b>API Key</b>。
+      这个小模块把 BYOK 该有的三件事都跑通——填地址、验密钥、取模型，最后把整份配置写进
+      <code>D:\BYOK\config.json</code>。
+    </p>
+  </section>
+
+  <!-- 状态条 -->
+  <section class="statusbar" id="statusbar" data-state="idle">
+    <span class="dot" id="sbDot"></span>
+    <div class="sb-text">
+      <div class="sb-title" id="sbTitle">尚未连接</div>
+      <div class="sb-sub" id="sbSub">填入接口地址与 API Key，点「测试连接」验证并拉取模型列表。</div>
+    </div>
+    <div class="sb-actions">
+      <button class="btn btn-primary" id="btnTest">测试连接</button>
+      <button class="btn btn-ghost" id="btnSave">保存到 D 盘</button>
+    </div>
+  </section>
+
+  <div class="grid">
+
+    <!-- 配置 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>接入配置</h2>
+        <span class="card-note">三行信息就能接通</span>
+      </div>
+
+      <div class="chips" id="presets"></div>
+
+      <label class="field">
+        <span class="label">接口地址 Base URL <i class="req">*</i></span>
+        <input class="input mono" id="baseUrl" autocomplete="off" spellcheck="false"
+               placeholder="https://api.deepseek.com/v1">
+        <span class="hint">填到版本号这一层，通常以 <code>/v1</code> 结尾。只填域名时会自动补 <code>/v1</code>。</span>
+      </label>
+
+      <label class="field">
+        <span class="label">API Key <i class="req">*</i></span>
+        <span class="key-wrap">
+          <input class="input mono" id="apiKey" type="password" autocomplete="off" spellcheck="false"
+                 placeholder="sk-...">
+          <button class="eye" id="btnEye" type="button">显示</button>
+        </span>
+        <span class="hint">只写进本机文件，不经过任何第三方服务器。</span>
+      </label>
+
+      <div class="two">
+        <label class="field">
+          <span class="label">接口协议</span>
+          <select class="input" id="protocol">
+            <option value="openai">OpenAI 兼容（多数服务）</option>
+            <option value="anthropic">Anthropic（Claude 官方）</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">默认模型</span>
+          <input class="input mono" id="model" autocomplete="off" spellcheck="false"
+                 placeholder="测试后点选，或手动填写">
+        </label>
+      </div>
+
+      <div class="mini-actions">
+        <button class="btn btn-ghost btn-sm" id="btnLoad">读取已保存配置</button>
+        <button class="btn btn-ghost btn-sm" id="btnClear">清除配置文件</button>
+      </div>
+    </section>
+
+    <!-- 结果 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>返回状态</h2>
+        <span class="card-note">最近一次测试</span>
+      </div>
+
+      <dl class="kv">
+        <dt>请求链接</dt>
+        <dd class="mono" id="resUrl">—<button class="mini" id="btnCopy" type="button">复制</button></dd>
+        <dt>HTTP 状态</dt>
+        <dd id="resStatus"><span class="pill pill-idle">未测试</span></dd>
+        <dt>响应耗时</dt>
+        <dd id="resMs">—</dd>
+        <dt>模型数量</dt>
+        <dd id="resCount">—</dd>
+        <dt>返回说明</dt>
+        <dd id="resMsg" class="muted">点「测试连接」后显示接口的真实反馈。</dd>
+      </dl>
+
+      <div class="raw" id="resSnippetWrap" hidden>
+        <div class="raw-head">原始返回片段</div>
+        <pre class="raw-body" id="resSnippet"></pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- 模型列表 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>模型列表 <span class="count" id="modelCount"></span></h2>
+      <span class="card-note">点一个，设为默认模型</span>
+    </div>
+    <div class="search-row">
+      <input class="input" id="modelSearch" autocomplete="off" placeholder="搜索模型名，例如 gpt / deepseek / qwen">
+    </div>
+    <div id="modelGrid"></div>
+  </section>
+
+  <!-- 多模态 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>多模态能力 <span class="state-pill" id="mmState">未配置</span></h2>
+      <span class="card-note">图片理解 · 语音转写</span>
+    </div>
+
+    <div class="seg" id="mmTabs">
+      <button class="seg-btn on" type="button" data-cap="vision">图片理解</button>
+      <button class="seg-btn" type="button" data-cap="audio">语音转写</button>
+    </div>
+
+    <p class="mm-lead" id="mmLead">
+      图片走聊天接口：把图片以 base64 内联进消息（OpenAI 的 <code>image_url</code>、Anthropic 的 <code>image</code> block），
+      模型直接看图作答。所以这里必须填一个多模态模型。
+    </p>
+
+    <label class="check">
+      <input type="checkbox" id="mmSeparate">
+      <span>单独配置多模态接口（不跟随上方主配置）</span>
+    </label>
+
+    <div class="mm-alt" id="mmAlt" hidden>
+      <div class="two">
+        <label class="field">
+          <span class="label">多模态接口地址</span>
+          <input class="input mono" id="mmBase" autocomplete="off" spellcheck="false"
+                 placeholder="https://api.openai.com/v1">
+        </label>
+        <label class="field">
+          <span class="label">多模态 API Key</span>
+          <input class="input mono" id="mmKey" type="password" autocomplete="off" spellcheck="false"
+                 placeholder="留空则沿用主配置的 Key">
+        </label>
+      </div>
+      <span class="hint">多模态接口可以和服务商不同：主配置用 DeepSeek 聊天，图片另接 OpenAI 或国内视觉模型都行。</span>
+    </div>
+
+    <!-- 图片理解 -->
+    <div id="mmVisionPane">
+      <div class="two">
+        <label class="field">
+          <span class="label">视觉模型 <i class="req">*</i></span>
+          <input class="input mono" id="mmVisionModel" autocomplete="off" spellcheck="false"
+                 placeholder="gpt-4o / qwen-vl-max / glm-4v">
+          <span class="hint">从上方模型列表挑；列表里没有就手填。</span>
+        </label>
+        <label class="field">
+          <span class="label">接口协议</span>
+          <select class="input" id="mmProtocol">
+            <option value="openai">OpenAI 兼容</option>
+            <option value="anthropic">Anthropic（Claude）</option>
+          </select>
+          <span class="hint">协议要和地址、模型匹配。</span>
+        </label>
+      </div>
+
+      <div class="sugg" id="mmVisionSugg"></div>
+
+      <div class="drop" id="mmDropImage">
+        <input type="file" id="mmFileImage" accept="image/*" hidden>
+        <div class="drop-idle" id="mmImageIdle">
+          <div class="drop-title">拖入图片，或点击选择</div>
+          <div class="drop-sub">PNG / JPG / WebP · 单张 ≤ 8 MB · 只在本机读取，转成 base64 内联发出</div>
+        </div>
+        <div class="drop-file" id="mmImagePreview" hidden>
+          <img class="thumb" id="mmImageThumb" alt="">
+          <div class="drop-meta">
+            <b id="mmImageName"></b>
+            <span id="mmImageSize"></span>
+          </div>
+          <button class="mini" id="mmImageClear" type="button">移除</button>
+        </div>
+      </div>
+
+      <label class="field" style="margin-top:14px">
+        <span class="label">提问</span>
+        <textarea class="input" id="mmPrompt" rows="2">请描述这张图片，并指出其中的关键信息。</textarea>
+      </label>
+
+      <button class="btn btn-primary btn-block" id="mmRunVision">发送并理解图片</button>
+    </div>
+
+    <!-- 语音转写 -->
+    <div id="mmAudioPane" hidden>
+      <div class="two">
+        <label class="field">
+          <span class="label">转写模型 <i class="req">*</i></span>
+          <input class="input mono" id="mmAudioModel" autocomplete="off" spellcheck="false"
+                 placeholder="whisper-1 / SenseVoiceSmall">
+          <span class="hint">语音走 OpenAI 兼容的音频接口，不是聊天接口。</span>
+        </label>
+        <label class="field">
+          <span class="label">语言（可选）</span>
+          <input class="input mono" id="mmLang" autocomplete="off" spellcheck="false"
+                 placeholder="zh / en，留空自动识别">
+        </label>
+      </div>
+
+      <div class="sugg" id="mmAudioSugg"></div>
+
+      <div class="drop" id="mmDropAudio">
+        <input type="file" id="mmFileAudio" accept="audio/*" hidden>
+        <div class="drop-idle" id="mmAudioIdle">
+          <div class="drop-title">拖入音频，或点击选择</div>
+          <div class="drop-sub">MP3 / WAV / M4A / WebM · ≤ 25 MB · 以 multipart 上传到 <code>/audio/transcriptions</code></div>
+        </div>
+        <div class="drop-file" id="mmAudioPreview" hidden>
+          <span class="audio-badge">AUDIO</span>
+          <div class="drop-meta">
+            <b id="mmAudioName"></b>
+            <span id="mmAudioSize"></span>
+          </div>
+          <button class="mini" id="mmAudioClear" type="button">移除</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="mmRunAudio" style="margin-top:14px">转写为文字</button>
+
+      <div class="byok-foot">
+        音频接口和聊天接口是两套东西：地址仍填到 <code>/v1</code> 这一层，服务端会自己在后面拼
+        <code>/audio/transcriptions</code>。没接音频服务的服务商（例如 DeepSeek）调不通是正常的。
+      </div>
+    </div>
+
+    <div class="mm-result" id="mmResult" hidden>
+      <div class="mm-meta" id="mmMeta"></div>
+      <pre class="mm-text" id="mmText"></pre>
+    </div>
+    <div class="banner" id="mmBanner" hidden></div>
+  </section>
+
+  <!-- 保存记录 -->
+  <section class="card" id="savedCard" hidden>
+    <div class="card-head">
+      <h2>已写入本机</h2>
+      <span class="card-note" id="savedTime"></span>
+    </div>
+    <dl class="kv">
+      <dt>文件路径</dt>
+      <dd class="mono" id="savedPath">—</dd>
+      <dt>文件大小</dt>
+      <dd id="savedSize">—</dd>
+      <dt>上一版备份</dt>
+      <dd class="mono" id="savedBackup">—</dd>
+    </dl>
+    <div class="raw">
+      <div class="raw-head">写入内容（Key 已打码预览，文件内为明文）</div>
+      <pre class="raw-body" id="savedPreview"></pre>
+    </div>
+  </section>
+
+  <!-- 原理说明 -->
+  <section class="card explain">
+    <div class="card-head">
+      <h2>这个模块在做什么</h2>
+      <span class="card-note">BYOK 的最小闭环</span>
+    </div>
+
+    <div class="flow">
+      <div class="node">
+        <div class="node-k">1</div>
+        <div class="node-t">页面</div>
+        <div class="node-s">填地址与 Key</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <div class="node-k">2</div>
+        <div class="node-t">本地服务</div>
+        <div class="node-s">转发请求、避开跨域</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <div class="node-k">3</div>
+        <div class="node-t">模型接口</div>
+        <div class="node-s">校验 Key，返回模型</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node accent">
+        <div class="node-k">4</div>
+        <div class="node-t">落盘</div>
+        <div class="node-s">D:\BYOK\config.json</div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note">
+        <b>为什么测的是 /models</b>
+        <p>这个接口只读、不消耗额度，又能同时验证「地址对不对」和「Key 有没有效」，是自检成本最低的一步。</p>
+      </div>
+      <div class="note">
+        <b>状态码怎么读</b>
+        <p><code>200</code> 通；<code>401/403</code> Key 错或没权限；<code>404</code> 地址少写 <code>/v1</code>；<code>429</code> 限流或没余额。<code>0</code> 表示压根没连上。</p>
+      </div>
+      <div class="note">
+        <b>安全提醒</b>
+        <p><code>config.json</code> 里是明文 Key。用完点「清除配置文件」，别把它提交到代码仓库或发给别人。</p>
+      </div>
+      <div class="note">
+        <b>图片怎么送出去</b>
+        <p>读成本地 base64，塞进消息的 <code>content</code> 数组里，和文字一起发。模型不看文件，只看这一串编码。</p>
+      </div>
+      <div class="note">
+        <b>语音为什么换接口</b>
+        <p>语音不是聊天模型的能力，要单独调 <code>/audio/transcriptions</code>，用 multipart 把文件传上去，拿回纯文本。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    纯本地运行 · 标准库实现 · 配置文件：<code>D:\BYOK\config.json</code>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
